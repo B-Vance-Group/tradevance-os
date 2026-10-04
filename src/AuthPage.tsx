@@ -115,8 +115,8 @@ export default function AuthPage() {
                     </p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 mb-8 bg-gray-50 p-1 rounded-xl border border-gray-100">
-                    {['Buyer', 'Seller', 'Operator'].map(r => (
+                <div className="grid grid-cols-2 gap-2 mb-8 bg-gray-50 p-1 rounded-xl border border-gray-100">
+                    {['Buyer', 'Seller'].map(r => (
                         <button 
                             key={r}
                             onClick={() => setRole(r)}

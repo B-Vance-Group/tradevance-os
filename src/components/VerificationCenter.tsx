@@ -1,21 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ShieldCheck, CheckCircle2, Clock, Upload, AlertCircle, Building, FileText, XCircle, Check, X } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, Clock, Upload, Building, FileText, XCircle, Info } from 'lucide-react';
 import { useAuth } from '../AuthContext';
 import { db, storage } from '../firebase';
-import { doc, getDoc, updateDoc, collection, query, where, getDocs } from 'firebase/firestore';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 export default function VerificationCenter() {
-  const { currentUser, userData } = useAuth();
-  
-  if (userData?.role === 'Operator') {
-    return <AdminVerificationCenter />;
-  }
-
-  return <UserVerificationCenter />;
-}
-
-function UserVerificationCenter() {
   const { currentUser, userData } = useAuth();
   const [verificationState, setVerificationState] = useState('Unverified');
   const [rejectionReason, setRejectionReason] = useState('');
@@ -151,9 +141,21 @@ function UserVerificationCenter() {
             <>
               <Building size={48} className="text-gray-600 mb-4" />
               <h3 className="text-xl font-bold text-white mb-2">Verify Your Business</h3>
-              <p className="text-sm text-gray-400 mb-6">Unggah dokumen registrasi perusahaan (NIB/SIUP/Legalitas) untuk memulai.</p>
+              <p className="text-sm text-gray-400 mb-6">Unggah dokumen registrasi perusahaan Anda untuk memulai proses KYC.</p>
               
-              <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept=".pdf,image/*" />
+              <div className="w-full bg-blue-500/5 border border-blue-500/20 rounded-xl p-4 mb-6 text-left">
+                <h4 className="text-blue-400 font-bold text-sm mb-2 flex items-center gap-2"><Info size={16}/> Persyaratan Dokumen Wajib:</h4>
+                <ul className="text-xs text-gray-300 space-y-2 list-disc pl-5">
+                  <li><strong>NIB</strong> (Nomor Induk Berusaha)</li>
+                  <li><strong>NPWP</strong> (Nomor Pokok Wajib Pajak Perusahaan)</li>
+                  <li><strong>KTP Direktur</strong> / Penanggung Jawab</li>
+                </ul>
+                <div className="mt-3 text-[10px] text-blue-300 bg-blue-500/10 p-2 rounded">
+                  *Harap scan dan <strong>gabungkan ke-3 dokumen di atas menjadi 1 file PDF</strong> untuk diunggah.
+                </div>
+              </div>
+              
+              <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept=".pdf" />
               
               <div 
                 onClick={() => fileInputRef.current?.click()}
@@ -167,7 +169,7 @@ function UserVerificationCenter() {
                 ) : (
                   <>
                     <Upload size={24} className="mx-auto text-gray-500 mb-2" />
-                    <span className="text-sm text-gray-400">Klik untuk unggah dokumen (PDF, JPG, PNG)</span>
+                    <span className="text-sm text-gray-400">Klik untuk unggah dokumen gabungan (Hanya PDF)</span>
                   </>
                 )}
               </div>
@@ -175,7 +177,7 @@ function UserVerificationCenter() {
               <button 
                 onClick={handleSubmit}
                 disabled={!file || uploading}
-                className="bg-[#d8b65c] disabled:opacity-50 text-[#070b10] px-6 py-2.5 rounded-lg font-bold hover:bg-[#e0c274] transition-colors w-full max-w-sm flex items-center justify-center gap-2">
+                className="bg-[#d8b65c] disabled:opacity-50 text-[#070b10] px-6 py-2.5 rounded-lg font-bold hover:bg-[#e0c274] transition-colors w-full max-w-sm flex items-center justify-center gap-2 shadow-lg shadow-[#d8b65c]/20">
                 {uploading ? <Clock size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
                 {uploading ? 'Mengunggah & Menganalisis AI...' : 'Submit for Verification'}
               </button>
@@ -195,138 +197,6 @@ function UserVerificationCenter() {
           )}
         </div>
       </div>
-    </div>
-  );
-}
-
-function AdminVerificationCenter() {
-  const [pendingOrgs, setPendingOrgs] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [rejectingId, setRejectingId] = useState('');
-  const [reason, setReason] = useState('');
-  const [processing, setProcessing] = useState(false);
-
-  useEffect(() => {
-    fetchPending();
-  }, []);
-
-  const fetchPending = async () => {
-    setLoading(true);
-    const orgsRef = collection(db, 'organizations');
-    const q = query(orgsRef, where('verificationStatus', '==', 'Pending Verification'));
-    const snapshot = await getDocs(q);
-    const orgs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    setPendingOrgs(orgs);
-    setLoading(false);
-  };
-
-  const handleApprove = async (orgId: string) => {
-    setProcessing(true);
-    try {
-      await updateDoc(doc(db, 'organizations', orgId), {
-        verificationStatus: 'Registry Verified',
-        rejectionReason: ''
-      });
-      await fetchPending();
-    } catch(e) {
-      console.error(e);
-      alert("Error approving.");
-    } finally {
-      setProcessing(false);
-    }
-  };
-
-  const handleReject = async (orgId: string) => {
-    if (!reason.trim()) {
-      alert("Harap masukkan alasan penolakan!");
-      return;
-    }
-    setProcessing(true);
-    try {
-      await updateDoc(doc(db, 'organizations', orgId), {
-        verificationStatus: 'Rejected',
-        rejectionReason: reason
-      });
-      setRejectingId('');
-      setReason('');
-      await fetchPending();
-    } catch(e) {
-      console.error(e);
-      alert("Error rejecting.");
-    } finally {
-      setProcessing(false);
-    }
-  };
-
-  if (loading) return <div className="p-8 text-gray-500">Loading pending verifications...</div>;
-
-  return (
-    <div className="bg-[#101922] rounded-xl border border-gray-800 p-8">
-      <div className="flex justify-between items-center mb-8">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-red-500/10 rounded-lg text-red-500">
-            <AlertCircle size={32} />
-          </div>
-          <div>
-            <h2 className="text-2xl font-bold text-white">Admin KYC Center</h2>
-            <p className="text-sm text-gray-400">Tinjau dan setujui pendaftaran perusahaan baru.</p>
-          </div>
-        </div>
-        <button onClick={fetchPending} className="bg-gray-800 px-4 py-2 rounded text-sm text-white hover:bg-gray-700">Refresh</button>
-      </div>
-
-      {pendingOrgs.length === 0 ? (
-        <div className="text-center py-12 border border-dashed border-gray-800 rounded-xl">
-          <CheckCircle2 size={48} className="mx-auto text-gray-600 mb-4" />
-          <h3 className="text-lg text-white font-bold">Semua Bersih!</h3>
-          <p className="text-gray-500">Tidak ada pengajuan verifikasi yang tertunda.</p>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {pendingOrgs.map(org => (
-            <div key={org.id} className="bg-[#0c131b] border border-gray-800 p-6 rounded-xl flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
-              <div>
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                  {org.name} <span className="bg-[#d8b65c]/10 text-[#d8b65c] text-[10px] px-2 py-0.5 rounded uppercase">{org.type}</span>
-                </h3>
-                <p className="text-sm text-gray-500 mt-1">Diajukan: {new Date(org.submittedAt).toLocaleString('id-ID')}</p>
-                {org.documentUrl && (
-                  <a href={org.documentUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 text-sm mt-3 bg-blue-500/10 px-3 py-1.5 rounded-lg border border-blue-500/20">
-                    <FileText size={16} /> Lihat Dokumen yang Diunggah
-                  </a>
-                )}
-              </div>
-              
-              {rejectingId === org.id ? (
-                <div className="flex flex-col gap-2 w-full md:w-auto">
-                  <textarea 
-                    value={reason} 
-                    onChange={e => setReason(e.target.value)} 
-                    placeholder="Alasan penolakan (misal: Dokumen buram, nama tidak cocok)" 
-                    className="bg-gray-900 border border-red-500/50 rounded-lg p-2 text-sm text-white min-w-[250px] focus:outline-none focus:border-red-500"
-                    rows={2}
-                  />
-                  <div className="flex gap-2 justify-end">
-                    <button onClick={() => setRejectingId('')} className="px-3 py-1.5 text-xs text-gray-400 hover:text-white">Batal</button>
-                    <button onClick={() => handleReject(org.id)} disabled={processing} className="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1">
-                      Kirim Penolakan <X size={14}/>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex gap-3 w-full md:w-auto">
-                  <button onClick={() => setRejectingId(org.id)} disabled={processing} className="flex-1 md:flex-none border border-red-500/50 text-red-400 hover:bg-red-500/10 px-4 py-2 rounded-lg text-sm font-bold transition-colors">
-                    Tolak
-                  </button>
-                  <button onClick={() => handleApprove(org.id)} disabled={processing} className="flex-1 md:flex-none bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center justify-center gap-2">
-                    Setujui <Check size={16} />
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

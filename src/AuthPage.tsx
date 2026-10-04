@@ -13,6 +13,7 @@ export default function AuthPage() {
     const [isSignUp, setIsSignUp] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [companyName, setCompanyName] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
@@ -28,12 +29,27 @@ export default function AuthPage() {
         setLoading(true);
         try {
             if (isSignUp) {
+                if (!companyName.trim()) {
+                    throw new Error("Company Name is required.");
+                }
                 const userCred = await createUserWithEmailAndPassword(auth, email, password);
+                
+                // Create Organization First
+                const orgId = `org_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+                await setDoc(doc(db, 'organizations', orgId), {
+                    name: companyName,
+                    type: role,
+                    verificationStatus: 'Unverified',
+                    createdAt: new Date().toISOString()
+                });
+
+                // Create User Profile
                 await setDoc(doc(db, 'users', userCred.user.uid), {
                     email,
                     role,
                     name: email.split('@')[0],
-                    company: 'New Company',
+                    company: companyName,
+                    organizationId: orgId,
                     createdAt: new Date().toISOString()
                 });
             } else {
@@ -43,7 +59,7 @@ export default function AuthPage() {
         } catch (err: any) {
             if (err.code === 'auth/invalid-credential') { setError('Email atau password salah.'); } 
             else if (err.code === 'auth/email-already-in-use') { setError('Email ini sudah terdaftar.'); } 
-            else { setError('Autentikasi gagal. Silakan coba lagi.'); }
+            else { setError(err.message || 'Autentikasi gagal. Silakan coba lagi.'); }
         } finally {
             setLoading(false);
         }
@@ -59,11 +75,20 @@ export default function AuthPage() {
             const docRef = doc(db, 'users', userCred.user.uid);
             const docSnap = await getDoc(docRef);
             if (!docSnap.exists()) {
+                const orgId = `org_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+                await setDoc(doc(db, 'organizations', orgId), {
+                    name: 'Google User Company',
+                    type: role,
+                    verificationStatus: 'Unverified',
+                    createdAt: new Date().toISOString()
+                });
+
                 await setDoc(docRef, {
                     email: userCred.user.email,
                     role,
                     name: userCred.user.displayName || userCred.user.email?.split('@')[0] || 'User',
-                    company: 'Google Account',
+                    company: 'Google User Company',
+                    organizationId: orgId,
                     createdAt: new Date().toISOString()
                 });
             }
@@ -106,6 +131,19 @@ export default function AuthPage() {
                 {error && <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100">{error}</div>}
 
                 <form className="flex flex-col gap-4 mb-8" onSubmit={handleAuth}>
+                    {isSignUp && (
+                        <div className="relative">
+                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-sm">🏢</div>
+                            <input 
+                                type="text" 
+                                required
+                                value={companyName}
+                                onChange={(e)=>setCompanyName(e.target.value)}
+                                placeholder="Company Name" 
+                                className="w-full bg-white border border-gray-200 rounded-xl py-3.5 pl-11 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#d8b65c]/50 focus:border-[#d8b65c] transition-all" 
+                            />
+                        </div>
+                    )}
                     <div className="relative">
                         <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                         <input 

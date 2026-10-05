@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { Globe, Users, Package, Activity, Network, BrainCircuit, ShieldCheck, ArrowRight, CheckCircle2, Search, ChevronDown, Lock } from 'lucide-react';
+import { Globe, Users, Package, Activity, Network, BrainCircuit, ShieldCheck, ArrowRight, CheckCircle2, Search, ChevronDown, Lock, Plus, LayoutDashboard, FileText, Bot, LineChart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import PublicExplorer from './PublicExplorer';
@@ -7,83 +7,94 @@ import LanguageSwitcher from './LanguageSwitcher';
 import ThemeSwitcher from './ThemeSwitcher';
 
 const DashboardMockup = () => (
-    <div className="relative w-full max-w-[600px] mx-auto xl:ml-auto opacity-90 hover:opacity-100 transition-opacity duration-700 hidden lg:block">
+    <div className="relative w-full max-w-[650px] mx-auto xl:ml-auto opacity-95 hover:opacity-100 transition-opacity duration-700 hidden lg:block">
         <div className="absolute -inset-1 bg-gradient-to-tr from-[#d8b65c]/30 via-blue-600/20 to-purple-600/20 rounded-2xl blur-2xl opacity-60"></div>
         <div className="relative dark:bg-[#0b1016] bg-gray-50 border dark:border-gray-800 border-gray-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[520px]">
-            <div className="h-12 border-b dark:border-gray-800 border-gray-200 dark:bg-[#0d141c] bg-white flex items-center px-4 justify-between">
+            
+            {/* Mock Header */}
+            <div className="h-12 border-b dark:border-gray-800 border-gray-200 dark:bg-[#0d141c] bg-white flex items-center px-4 justify-between shrink-0">
                 <div className="flex gap-2">
-                    <div className="w-3 h-3 rounded-full dark:bg-gray-700 bg-gray-200"></div>
-                    <div className="w-3 h-3 rounded-full dark:bg-gray-700 bg-gray-200"></div>
-                    <div className="w-3 h-3 rounded-full dark:bg-gray-700 bg-gray-200"></div>
+                    <div className="w-3 h-3 rounded-full bg-red-400"></div>
+                    <div className="w-3 h-3 rounded-full bg-yellow-400"></div>
+                    <div className="w-3 h-3 rounded-full bg-green-400"></div>
                 </div>
-                <div className="flex items-center gap-2 dark:bg-[#151e28] bg-white px-3 py-1.5 rounded-md border dark:border-gray-800 border-gray-200 w-64">
+                <div className="flex items-center gap-2 dark:bg-[#151e28] bg-gray-100 px-3 py-1.5 rounded-md border dark:border-gray-700 border-gray-300 w-64">
                     <Search size={12} className="text-gray-500"/>
-                    <span className="text-[10px] text-gray-500">Search network...</span>
+                    <span className="text-[10px] text-gray-500">Search global network...</span>
+                </div>
+                <div className="flex items-center gap-3">
+                    <div className="w-6 h-6 rounded-full dark:bg-gray-800 bg-gray-200 border border-[#d8b65c]"></div>
                 </div>
             </div>
+
             <div className="flex flex-1 overflow-hidden">
+                {/* Mock Sidebar */}
                 <div className="w-48 border-r dark:border-gray-800 border-gray-200 dark:bg-[#0c131a] bg-white p-4 flex flex-col gap-4">
-                    <div className="h-8 w-full dark:bg-[#1e2936] bg-gray-100 rounded-md border dark:border-gray-700 border-gray-300/50 flex items-center px-3 gap-2">
-                        <div className="w-4 h-4 rounded-full bg-[#d8b65c]/20 border border-[#d8b65c]/50"></div>
-                        <div className="h-2 w-16 bg-gray-500 rounded"></div>
+                    <div className="h-8 w-full bg-[#d8b65c]/10 rounded-md border border-[#d8b65c]/30 flex items-center px-3 gap-2">
+                        <LayoutDashboard size={14} className="text-[#d8b65c]"/>
+                        <span className="text-xs font-bold text-[#d8b65c]">Command Center</span>
                     </div>
-                    <div className="flex flex-col gap-2 mt-2">
-                        <div className="h-3 w-3/4 dark:bg-gray-700 bg-gray-200/50 rounded"></div>
-                        <div className="h-3 w-1/2 dark:bg-gray-800 bg-gray-100 rounded"></div>
-                        <div className="h-3 w-2/3 dark:bg-gray-800 bg-gray-100 rounded"></div>
-                        <div className="h-3 w-3/4 dark:bg-gray-800 bg-gray-100 rounded"></div>
+                    <div className="flex flex-col gap-3 mt-2 pl-2">
+                        <div className="flex items-center gap-2 text-gray-500"><FileText size={14}/><span className="text-xs">Opportunities</span></div>
+                        <div className="flex items-center gap-2 text-gray-500"><Network size={14}/><span className="text-xs">Network</span></div>
+                        <div className="flex items-center gap-2 text-gray-500"><ShieldCheck size={14}/><span className="text-xs">Verification</span></div>
+                        <div className="flex items-center gap-2 text-gray-500"><Bot size={14}/><span className="text-xs">AI Copilot</span></div>
                     </div>
-                    <div className="mt-auto h-24 dark:bg-[#151e28] bg-white border dark:border-gray-800 border-gray-200 rounded-lg p-3">
-                        <div className="h-2 w-12 bg-gray-600 rounded mb-3"></div>
-                        <div className="h-10 w-10 rounded-full border-2 border-green-500/50 mx-auto"></div>
+                    <div className="mt-auto dark:bg-[#151e28] bg-gray-50 border dark:border-gray-800 border-gray-200 rounded-lg p-3 text-center">
+                        <span className="text-[10px] font-bold text-gray-500 uppercase block mb-2">Tier 2 Verified</span>
+                        <ShieldCheck size={32} className="text-green-500 mx-auto opacity-80"/>
                     </div>
                 </div>
-                <div className="flex-1 p-6 dark:bg-[#0a0f14] bg-white flex flex-col gap-6">
+
+                {/* Mock Main Content */}
+                <div className="flex-1 p-6 dark:bg-[#0a0f14] bg-white flex flex-col gap-6 overflow-y-auto">
                     <div className="flex justify-between items-center">
                         <div>
-                            <div className="h-5 w-32 bg-gray-200 rounded mb-2"></div>
-                            <div className="h-3 w-48 bg-gray-600 rounded"></div>
+                            <h2 className="text-lg font-bold dark:text-white text-gray-900 leading-tight">Global Overview</h2>
+                            <p className="text-[10px] text-gray-500">Real-time data from your trade network</p>
                         </div>
-                        <div className="h-8 w-28 bg-[#d8b65c] rounded-md shadow-[0_0_15px_rgba(216,182,92,0.3)]"></div>
+                        <div className="bg-[#d8b65c] text-white text-xs font-bold px-4 py-2 rounded-md shadow-[0_0_15px_rgba(216,182,92,0.3)] flex items-center gap-1">
+                            <Plus size={12}/> Demand
+                        </div>
                     </div>
+
                     <div className="grid grid-cols-2 gap-4">
-                        <div className="h-28 dark:bg-[#151f2b] bg-white border dark:border-gray-800 border-gray-200 rounded-xl p-4 flex flex-col">
-                            <div className="flex justify-between mb-4">
-                                <div className="h-3 w-16 bg-gray-600 rounded"></div>
-                                <Activity size={14} className="text-blue-400" />
+                        <div className="dark:bg-[#151f2b] bg-gray-50 border dark:border-gray-800 border-gray-200 rounded-xl p-4 flex flex-col">
+                            <div className="flex justify-between items-center mb-2">
+                                <span className="text-xs text-gray-500 font-bold uppercase">Active RFQs</span>
+                                <Activity size={14} className="text-blue-500" />
                             </div>
-                            <div className="h-8 w-20 bg-gray-200 rounded mb-2 mt-auto"></div>
-                            <div className="h-2 w-full bg-blue-500/20 rounded overflow-hidden">
-                                <div className="h-full w-[65%] bg-blue-500"></div>
-                            </div>
+                            <div className="text-2xl font-bold dark:text-white text-gray-900">142</div>
+                            <div className="text-[10px] text-green-500 font-bold mt-1">+12% this week</div>
                         </div>
-                        <div className="h-28 dark:bg-[#151f2b] bg-white border dark:border-gray-800 border-gray-200 rounded-xl p-4 flex flex-col">
-                            <div className="flex justify-between mb-4">
-                                <div className="h-3 w-24 bg-gray-600 rounded"></div>
-                                <ShieldCheck size={14} className="text-green-400" />
+                        <div className="dark:bg-[#151f2b] bg-gray-50 border dark:border-gray-800 border-gray-200 rounded-xl p-4 flex flex-col">
+                            <div className="flex justify-between items-center mb-2">
+                                <span className="text-xs text-gray-500 font-bold uppercase">Trade Value</span>
+                                <LineChart size={14} className="text-green-500" />
                             </div>
-                            <div className="h-8 w-16 bg-gray-200 rounded mb-2 mt-auto"></div>
-                            <div className="h-3 w-20 bg-green-500/20 text-[8px] text-green-400 flex items-center justify-center rounded uppercase">Verified</div>
+                            <div className="text-2xl font-bold dark:text-white text-gray-900">$8.4M</div>
+                            <div className="text-[10px] text-gray-500 font-bold mt-1">Across 12 contracts</div>
                         </div>
                     </div>
-                    <div className="flex-1 dark:bg-[#121a24] bg-white border dark:border-gray-800 border-gray-200 rounded-xl relative overflow-hidden flex flex-col p-4">
-                         <div className="h-3 w-24 bg-gray-600 rounded mb-4 z-10"></div>
-                         <div className="flex-1 relative">
-                            <div className="absolute bottom-0 left-0 w-full h-[150%] bg-gradient-to-t from-blue-500/10 to-transparent"></div>
+
+                    <div className="flex-1 dark:bg-[#121a24] bg-gray-50 border dark:border-gray-800 border-gray-200 rounded-xl flex flex-col p-4 relative overflow-hidden">
+                        <span className="text-xs text-gray-500 font-bold uppercase mb-4 relative z-10">Commodity Pricing Trend</span>
+                        <div className="flex-1 relative z-0">
+                            <div className="absolute bottom-0 left-0 w-full h-[150%] bg-gradient-to-t from-blue-500/20 to-transparent"></div>
                             <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 100">
-                                <path d="M0,100 L0,50 Q25,20 50,70 T100,10 L100,100 Z" fill="rgba(59,130,246,0.1)" />
-                                <path d="M0,50 Q25,20 50,70 T100,10" fill="none" stroke="#3b82f6" strokeWidth="2" />
+                                <path d="M0,100 L0,60 Q25,30 50,70 T100,20 L100,100 Z" fill="rgba(59,130,246,0.15)" />
+                                <path d="M0,60 Q25,30 50,70 T100,20" fill="none" stroke="#3b82f6" strokeWidth="3" />
                             </svg>
-                         </div>
+                        </div>
                     </div>
                 </div>
             </div>
             
-            <div className="absolute top-24 right-6 dark:bg-[#1e2936] bg-gray-100/90 backdrop-blur-sm border dark:border-gray-700 border-gray-300 p-3 rounded-lg shadow-2xl flex items-center gap-3 animate-pulse">
+            <div className="absolute top-24 right-6 dark:bg-[#1e2936] bg-white backdrop-blur-sm border dark:border-gray-700 border-gray-200 p-3 rounded-lg shadow-2xl flex items-center gap-3 animate-pulse">
                 <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center text-green-500"><CheckCircle2 size={16}/></div>
                 <div>
-                    <div className="text-[10px] font-bold text-gray-200">Smart Contract Executed</div>
-                    <div className="text-[9px] dark:text-gray-400 text-gray-600">Tradevance OS Protocol</div>
+                    <div className="text-[10px] font-bold dark:text-gray-200 text-gray-900">Verified Match Found</div>
+                    <div className="text-[9px] dark:text-gray-400 text-gray-500">Seller fits your RFQ requirements</div>
                 </div>
             </div>
         </div>
@@ -117,7 +128,7 @@ export default function LandingPage() {
 
                 <header className="flex justify-between items-center z-10">
                     <div className="flex items-center gap-3 cursor-pointer" onClick={() => window.scrollTo(0,0)}>
-                        <img src="/logo.png" alt="Tradevance Logo" className="w-12 h-12 object-contain" />
+                        <img src="/logo.png" alt="Tradevance Logo" className="w-16 h-16 object-contain" />
                         <div className="flex flex-col">
                             <span className="font-bold text-lg leading-tight tracking-wide">TRADEVANCE</span>
                             <span className="text-[10px] dark:text-[#75818d] text-gray-500 tracking-widest uppercase hidden sm:block">AI Global Trade Network</span>

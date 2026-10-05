@@ -105,7 +105,7 @@ export default function AuthPage() {
         <div className="flex min-h-screen bg-white text-gray-900 font-sans items-center justify-center p-6">
             <div className="w-full max-w-md bg-white">
                 <div className="text-center mb-8">
-                    <button onClick={() => navigate('/')} className="w-16 h-16 mx-auto flex items-center justify-center mb-6 hover:opacity-80 transition-opacity">
+                    <button onClick={() => navigate('/')} className="w-24 h-24 mx-auto flex items-center justify-center mb-6 hover:opacity-80 transition-opacity">
                         <img src="/logo.png" alt="Tradevance Logo" className="w-full h-full object-contain drop-shadow-md" />
                     </button>
                     <div className="text-[#d8b65c] text-[10px] font-bold tracking-widest uppercase mb-3">WELCOME TO TRADEVANCE</div>

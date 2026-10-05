@@ -41,7 +41,7 @@ export default function AdminDashboard() {
                         <a href="#" className="flex items-center gap-3 px-3 py-2 bg-red-500/10 text-red-500 rounded-lg text-sm font-bold border border-red-500/20">
                             <ShieldCheck size={16}/> KYC Approvals
                         </a>
-                        <a href="#" className="flex items-center gap-3 px-3 py-2 dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900 hover:dark:bg-gray-800 bg-gray-100 rounded-lg text-sm font-medium transition-colors">
+                        <a href="#" className="flex items-center gap-3 px-3 py-2 dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900 dark:hover:bg-gray-800 hover:bg-gray-100 rounded-lg text-sm font-medium transition-colors">
                             <FileText size={16}/> RFQ Monitoring
                         </a>
                     </nav>
@@ -54,7 +54,7 @@ export default function AdminDashboard() {
                             <div className="text-[10px] text-gray-500">System Operator</div>
                         </div>
                     </div>
-                    <button onClick={handleLogout} className="w-full flex items-center gap-2 justify-center py-2 dark:bg-gray-800 bg-gray-100 hover:dark:bg-gray-700 bg-gray-200 dark:text-gray-300 text-gray-700 rounded-lg text-xs font-bold transition-colors">
+                    <button onClick={handleLogout} className="w-full flex items-center gap-2 justify-center py-2 dark:bg-gray-800 bg-gray-100 dark:hover:bg-gray-700 hover:bg-gray-200 dark:text-gray-300 text-gray-700 rounded-lg text-xs font-bold transition-colors">
                         <LogOut size={14}/> Secure Sign Out
                     </button>
                 </div>
@@ -161,7 +161,7 @@ function AdminKYCManager() {
           <h1 className="text-2xl font-bold dark:text-white text-gray-900 mb-2">KYC Approvals</h1>
           <p className="text-sm dark:text-gray-400 text-gray-600">Review and approve business verification requests.</p>
         </div>
-        <button onClick={fetchPending} className="dark:bg-gray-800 bg-gray-100 px-4 py-2 rounded-lg text-sm dark:text-white text-gray-900 hover:dark:bg-gray-700 bg-gray-200 font-bold border dark:border-gray-700 border-gray-300">Refresh Data</button>
+        <button onClick={fetchPending} className="dark:bg-gray-800 bg-gray-100 px-4 py-2 rounded-lg text-sm dark:text-white text-gray-900 dark:hover:bg-gray-700 hover:bg-gray-200 font-bold border dark:border-gray-700 border-gray-300">Refresh Data</button>
       </div>
 
       {pendingOrgs.length === 0 ? (
@@ -204,7 +204,7 @@ function AdminKYCManager() {
                       onChange={e => setReason(e.target.value)}
                     />
                     <div className="flex gap-2 justify-end">
-                      <button onClick={() => setRejectingId('')} className="px-3 py-1.5 text-xs dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900 font-medium">Cancel</button>
+                      <button onClick={() => setRejectingId('')} className="px-3 py-1.5 text-xs dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900 font-medium">Cancel</button>
                       <button onClick={() => handleReject(org)} disabled={processing} className="bg-red-500 hover:bg-red-600 dark:text-white text-gray-900 px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1 shadow-lg shadow-red-500/20">
                         Submit Rejection <X size={14}/>
                       </button>

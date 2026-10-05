@@ -125,15 +125,15 @@ export default function LandingPage() {
                     </div>
                     <div className="flex items-center gap-8">
                         <nav className="hidden md:flex gap-8 text-sm font-medium dark:text-gray-300 text-gray-700">
-                            <button onClick={() => openExplorer('overview')} className="hover:dark:text-white text-gray-900 flex items-center gap-1">Solutions <ChevronDown size={14}/></button>
-                            <button onClick={() => openExplorer('intelligence')} className="hover:dark:text-white text-gray-900">Intelligence</button>
-                            <button onClick={() => openExplorer('resources')} className="hover:dark:text-white text-gray-900">Resources</button>
-                            <button onClick={() => openExplorer('overview')} className="hover:dark:text-white text-gray-900 flex items-center gap-1">Company <ChevronDown size={14}/></button>
+                            <button onClick={() => openExplorer('overview')} className="dark:hover:text-white hover:text-gray-900 flex items-center gap-1">Solutions <ChevronDown size={14}/></button>
+                            <button onClick={() => openExplorer('intelligence')} className="dark:hover:text-white hover:text-gray-900">Intelligence</button>
+                            <button onClick={() => openExplorer('resources')} className="dark:hover:text-white hover:text-gray-900">Resources</button>
+                            <button onClick={() => openExplorer('overview')} className="dark:hover:text-white hover:text-gray-900 flex items-center gap-1">Company <ChevronDown size={14}/></button>
                         </nav>
                         <div className="flex items-center gap-4">
                             <ThemeSwitcher />
                             <LanguageSwitcher />
-                            <button onClick={() => navigate('/login')} className="text-sm font-bold hover:dark:text-gray-300 text-gray-700">Sign In</button>
+                            <button onClick={() => navigate('/login')} className="text-sm font-bold dark:hover:text-gray-300 hover:text-gray-700">Sign In</button>
                             <button onClick={() => navigate('/login')} className="bg-[#d8b65c] hover:bg-[#c9a34a] text-black font-bold px-5 py-2.5 rounded-lg text-sm transition-colors shadow-lg shadow-[#d8b65c]/20 flex items-center gap-2">
                                 <Lock size={14} /> Create Account
                             </button>

@@ -111,7 +111,7 @@ export default function RFQManager() {
               <input required value={form.destination} onChange={e => setForm({...form, destination: e.target.value})} type="text" className="w-full dark:bg-[#0c131b] bg-white border dark:border-gray-700 border-gray-300 rounded-lg p-2.5 dark:text-white text-gray-900" placeholder="e.g. Port of Rotterdam" />
             </div>
             <div className="flex justify-end gap-3 mt-6">
-              <button type="button" onClick={() => setShowCreate(false)} className="px-4 py-2 dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900">Cancel</button>
+              <button type="button" onClick={() => setShowCreate(false)} className="px-4 py-2 dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900">Cancel</button>
               <button type="submit" className="bg-[#d8b65c] text-[#070b10] px-6 py-2 rounded-lg font-bold">Publish Demand</button>
             </div>
           </form>
@@ -128,7 +128,7 @@ export default function RFQManager() {
             </div>
           ) : (
             rfqs.map(rfq => (
-              <div key={rfq.id} className="dark:bg-[#101922] bg-white border dark:border-gray-800 border-gray-200 rounded-xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:dark:border-gray-700 border-gray-300 transition-colors">
+              <div key={rfq.id} className="dark:bg-[#101922] bg-white border dark:border-gray-800 border-gray-200 rounded-xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 dark:hover:border-gray-700 hover:border-gray-300 transition-colors">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
                     <span className="bg-blue-500/10 text-blue-500 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">{rfq.status}</span>
@@ -150,12 +150,12 @@ export default function RFQManager() {
                     </span>
                   </div>
                   {userData?.role === 'Seller' && (
-                    <button className="w-full md:w-auto dark:bg-gray-800 bg-gray-100 dark:text-white text-gray-900 px-4 py-2 rounded-lg text-sm hover:dark:bg-gray-700 bg-gray-200 transition-colors">
+                    <button className="w-full md:w-auto dark:bg-gray-800 bg-gray-100 dark:text-white text-gray-900 px-4 py-2 rounded-lg text-sm dark:hover:bg-gray-700 hover:bg-gray-200 transition-colors">
                       Submit Quote
                     </button>
                   )}
                   {userData?.role === 'Buyer' && (
-                    <button className="w-full md:w-auto dark:bg-gray-800 bg-gray-100 dark:text-white text-gray-900 px-4 py-2 rounded-lg text-sm hover:dark:bg-gray-700 bg-gray-200 transition-colors">
+                    <button className="w-full md:w-auto dark:bg-gray-800 bg-gray-100 dark:text-white text-gray-900 px-4 py-2 rounded-lg text-sm dark:hover:bg-gray-700 hover:bg-gray-200 transition-colors">
                       View Quotes (0)
                     </button>
                   )}

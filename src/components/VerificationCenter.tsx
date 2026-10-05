@@ -217,7 +217,7 @@ export default function VerificationCenter() {
                         <Check size={14}/> <span className="text-xs font-bold truncate max-w-[100px]">{incFile.name}</span>
                       </div>
                     ) : (
-                      <button onClick={() => incInputRef.current?.click()} className="flex items-center gap-2 dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900 dark:bg-gray-800 bg-gray-100 hover:dark:bg-gray-700 bg-gray-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                      <button onClick={() => incInputRef.current?.click()} className="flex items-center gap-2 dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900 dark:bg-gray-800 bg-gray-100 dark:hover:bg-gray-700 hover:bg-gray-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
                         <Upload size={14}/> Upload
                       </button>
                     )}
@@ -234,7 +234,7 @@ export default function VerificationCenter() {
                         <Check size={14}/> <span className="text-xs font-bold truncate max-w-[100px]">{taxFile.name}</span>
                       </div>
                     ) : (
-                      <button onClick={() => taxInputRef.current?.click()} className="flex items-center gap-2 dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900 dark:bg-gray-800 bg-gray-100 hover:dark:bg-gray-700 bg-gray-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                      <button onClick={() => taxInputRef.current?.click()} className="flex items-center gap-2 dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900 dark:bg-gray-800 bg-gray-100 dark:hover:bg-gray-700 hover:bg-gray-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
                         <Upload size={14}/> Upload
                       </button>
                     )}
@@ -251,7 +251,7 @@ export default function VerificationCenter() {
                         <Check size={14}/> <span className="text-xs font-bold truncate max-w-[100px]">{idFile.name}</span>
                       </div>
                     ) : (
-                      <button onClick={() => idInputRef.current?.click()} className="flex items-center gap-2 dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900 dark:bg-gray-800 bg-gray-100 hover:dark:bg-gray-700 bg-gray-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                      <button onClick={() => idInputRef.current?.click()} className="flex items-center gap-2 dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900 dark:bg-gray-800 bg-gray-100 dark:hover:bg-gray-700 hover:bg-gray-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
                         <Upload size={14}/> Upload
                       </button>
                     )}
@@ -296,7 +296,7 @@ export default function VerificationCenter() {
                         <Check size={14}/> <span className="text-xs font-bold truncate max-w-[100px]">{addressFile.name}</span>
                       </div>
                     ) : (
-                      <button onClick={() => addressInputRef.current?.click()} className="flex items-center gap-2 dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900 dark:bg-gray-800 bg-gray-100 hover:dark:bg-gray-700 bg-gray-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                      <button onClick={() => addressInputRef.current?.click()} className="flex items-center gap-2 dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900 dark:bg-gray-800 bg-gray-100 dark:hover:bg-gray-700 hover:bg-gray-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
                         <Upload size={14}/> Upload
                       </button>
                     )}
@@ -313,7 +313,7 @@ export default function VerificationCenter() {
                         <Check size={14}/> <span className="text-xs font-bold truncate max-w-[100px]">{licenseFile.name}</span>
                       </div>
                     ) : (
-                      <button onClick={() => licenseInputRef.current?.click()} className="flex items-center gap-2 dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900 dark:bg-gray-800 bg-gray-100 hover:dark:bg-gray-700 bg-gray-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                      <button onClick={() => licenseInputRef.current?.click()} className="flex items-center gap-2 dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900 dark:bg-gray-800 bg-gray-100 dark:hover:bg-gray-700 hover:bg-gray-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
                         <Upload size={14}/> Upload
                       </button>
                     )}

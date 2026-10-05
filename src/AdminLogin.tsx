@@ -78,7 +78,7 @@ export default function AdminLogin() {
                 </form>
                 
                 <div className="mt-8 text-center">
-                    <button onClick={() => navigate('/')} className="text-gray-600 hover:dark:text-gray-400 text-gray-600 text-xs font-medium">Return to public portal</button>
+                    <button onClick={() => navigate('/')} className="text-gray-600 dark:hover:text-gray-400 hover:text-gray-600 text-xs font-medium">Return to public portal</button>
                 </div>
             </div>
         </div>

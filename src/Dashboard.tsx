@@ -27,7 +27,7 @@ export default function Dashboard() {
                         <span className="font-bold text-sm tracking-wide dark:text-white text-gray-900">TRADEVANCE</span>
                         <span className="text-[8px] dark:text-[#75818d] text-gray-500 tracking-widest uppercase">AI Global Trade Network</span>
                     </div>
-                    <button onClick={() => setMobileMenuOpen(false)} className="md:hidden dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900"><X size={20}/></button>
+                    <button onClick={() => setMobileMenuOpen(false)} className="md:hidden dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900"><X size={20}/></button>
                 </div>
 
                 <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-6">
@@ -75,7 +75,7 @@ export default function Dashboard() {
                 {/* TOP BAR - FIXED */}
                 <header className="sticky top-0 z-30 h-16 border-b dark:border-gray-800 border-gray-200 dark:bg-[#0c131b] bg-white flex items-center justify-between px-4 md:px-6 w-full shadow-md">
                     <div className="flex items-center">
-                        <button onClick={() => setMobileMenuOpen(true)} className="md:hidden dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900 mr-4 p-1">
+                        <button onClick={() => setMobileMenuOpen(true)} className="md:hidden dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900 mr-4 p-1">
                             <MoreVertical size={24}/> {/* Three dots icon as requested */}
                         </button>
                         <div className="hidden md:flex items-center bg-[#15202b] border dark:border-gray-700 border-gray-300 rounded-lg overflow-hidden w-96">
@@ -90,7 +90,7 @@ export default function Dashboard() {
                         <div className="hidden md:flex items-center gap-4 dark:text-gray-400 text-gray-600">
                             <ThemeSwitcher />
                             <LanguageSwitcher />
-                            <button className="hover:dark:text-white text-gray-900 relative">
+                            <button className="dark:hover:text-white hover:text-gray-900 relative">
                                 <Bell size={18}/>
                             </button>
                         </div>
@@ -204,7 +204,7 @@ export default function Dashboard() {
                             <Network size={48} className="mx-auto mb-4 opacity-50 text-[#d8b65c]" />
                             <h2 className="text-lg font-bold dark:text-white text-gray-900 mb-2">Network Directory</h2>
                             <p className="text-sm mb-6">Connect with verified buyers and suppliers. Your private network is currently empty.</p>
-                            <button onClick={() => setActiveView('Opportunities')} className="dark:bg-gray-800 bg-gray-100 hover:dark:bg-gray-700 bg-gray-200 dark:text-white text-gray-900 border border-gray-600 font-bold px-4 py-2 rounded-lg text-sm transition-colors">
+                            <button onClick={() => setActiveView('Opportunities')} className="dark:bg-gray-800 bg-gray-100 dark:hover:bg-gray-700 hover:bg-gray-200 dark:text-white text-gray-900 border border-gray-600 font-bold px-4 py-2 rounded-lg text-sm transition-colors">
                                 Source Public Network via RFQ
                             </button>
                         </div>
@@ -224,7 +224,7 @@ export default function Dashboard() {
                             <p className="text-sm mb-6">I am ready to analyze market trends, review counterparty risk, or draft smart contracts.</p>
                             <div className="flex justify-center gap-4">
                                 <button onClick={() => setActiveView('Opportunities')} className="bg-[#d8b65c] hover:bg-[#c9a34a] text-black font-bold px-4 py-2 rounded-lg text-sm transition-colors">Help me draft an RFQ</button>
-                                <button onClick={() => setActiveView('Verification')} className="dark:bg-gray-800 bg-gray-100 hover:dark:bg-gray-700 bg-gray-200 dark:text-white text-gray-900 border border-gray-600 font-bold px-4 py-2 rounded-lg text-sm transition-colors">Review my Verification</button>
+                                <button onClick={() => setActiveView('Verification')} className="dark:bg-gray-800 bg-gray-100 dark:hover:bg-gray-700 hover:bg-gray-200 dark:text-white text-gray-900 border border-gray-600 font-bold px-4 py-2 rounded-lg text-sm transition-colors">Review my Verification</button>
                             </div>
                         </div>
                     </main>
@@ -244,7 +244,7 @@ export default function Dashboard() {
 
 function NavItem({icon, label, active=false, onClick}: any) {
     return (
-        <a href="#" onClick={(e) => { e.preventDefault(); if(onClick) onClick(); }} className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${active ? 'bg-[#d8b65c]/10 text-[#d8b65c] font-medium' : 'dark:text-gray-400 text-gray-600 hover:text-gray-200 hover:dark:bg-gray-800 bg-gray-100'}`}>
+        <a href="#" onClick={(e) => { e.preventDefault(); if(onClick) onClick(); }} className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${active ? 'bg-[#d8b65c]/10 text-[#d8b65c] font-medium' : 'dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900 dark:hover:bg-gray-800 hover:bg-gray-200'}`}>
             {icon}
             {label}
         </a>

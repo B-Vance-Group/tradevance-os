@@ -39,7 +39,7 @@ export default function LanguageSwitcher() {
     <div className="relative z-50">
       <button 
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900 dark:bg-[#0c131b] bg-white border dark:border-gray-800 border-gray-200 px-3 py-1.5 rounded-full text-xs font-medium transition-colors"
+        className="flex items-center gap-2 dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900 dark:bg-[#0c131b] bg-white border dark:border-gray-800 border-gray-200 px-3 py-1.5 rounded-full text-xs font-medium transition-colors"
       >
         <Globe size={14} /> 
         <span className="uppercase">{lang}</span>
@@ -51,7 +51,7 @@ export default function LanguageSwitcher() {
             <button
               key={l.code}
               onClick={() => changeLang(l.code)}
-              className={`w-full text-left px-4 py-2 text-xs transition-colors ${lang === l.code ? 'bg-[#d8b65c]/10 text-[#d8b65c] font-bold' : 'dark:text-gray-300 text-gray-700 hover:dark:bg-gray-800 bg-gray-100 hover:dark:text-white text-gray-900'}`}
+              className={`w-full text-left px-4 py-2 text-xs transition-colors ${lang === l.code ? 'bg-[#d8b65c]/10 text-[#d8b65c] font-bold' : 'dark:text-gray-300 text-gray-700 dark:hover:bg-gray-800 hover:bg-gray-100 dark:hover:text-white hover:text-gray-900'}`}
             >
               {l.name}
             </button>

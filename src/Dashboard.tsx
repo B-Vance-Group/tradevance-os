@@ -78,10 +78,24 @@ export default function Dashboard() {
                         <button onClick={() => setMobileMenuOpen(true)} className="md:hidden dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900 mr-4 p-1">
                             <MoreVertical size={24}/> {/* Three dots icon as requested */}
                         </button>
-                        <div className="hidden md:flex items-center bg-[#15202b] border dark:border-gray-700 border-gray-300 rounded-lg overflow-hidden w-96">
+                        <div className="hidden md:flex items-center dark:bg-[#15202b] bg-gray-100 border dark:border-gray-700 border-gray-300 rounded-lg overflow-hidden w-96 focus-within:ring-1 focus-within:ring-[#d8b65c] transition-all">
                             <div className="flex-1 flex items-center px-3 py-2">
                                 <Search size={16} className="text-gray-500 mr-2"/>
-                                <input type="text" placeholder="Search anything..." className="bg-transparent border-none outline-none w-full text-sm dark:text-white text-gray-900 placeholder-gray-500" />
+                                <input 
+                                    type="text" 
+                                    placeholder="Search anything..." 
+                                    className="bg-transparent border-none outline-none w-full text-sm dark:text-white text-gray-900 placeholder-gray-500" 
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            const val = e.currentTarget.value;
+                                            if (val.trim()) {
+                                                alert(`AI Copilot is searching the global network for: "${val}"\n\n(Full Search Engine will be available in Phase 2)`);
+                                                setActiveView('Opportunities');
+                                                e.currentTarget.value = '';
+                                            }
+                                        }
+                                    }}
+                                />
                             </div>
                         </div>
                     </div>

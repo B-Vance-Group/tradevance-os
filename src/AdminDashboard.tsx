@@ -90,18 +90,32 @@ function AdminKYCManager() {
   const fetchPending = async () => {
     setLoading(true);
     const orgsRef = collection(db, 'organizations');
-    const q = query(orgsRef, where('verificationStatus', '==', 'Pending Verification'));
-    const snapshot = await getDocs(q);
-    const orgs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    // Fetch both Tier 1 and Tier 2 pending
+    const q1 = query(orgsRef, where('verificationStatus', '==', 'Tier 1 Pending'));
+    const q2 = query(orgsRef, where('verificationStatus', '==', 'Tier 2 Pending'));
+    // Legacy support
+    const q3 = query(orgsRef, where('verificationStatus', '==', 'Pending Verification'));
+    
+    const [snap1, snap2, snap3] = await Promise.all([getDocs(q1), getDocs(q2), getDocs(q3)]);
+    
+    const orgs = [
+      ...snap1.docs.map(doc => ({ id: doc.id, ...doc.data() })),
+      ...snap2.docs.map(doc => ({ id: doc.id, ...doc.data() })),
+      ...snap3.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+    ];
+    
     setPendingOrgs(orgs);
     setLoading(false);
   };
 
-  const handleApprove = async (orgId: string) => {
+  const handleApprove = async (org: any) => {
     setProcessing(true);
     try {
-      await updateDoc(doc(db, 'organizations', orgId), {
-        verificationStatus: 'Registry Verified',
+      const isTier2 = org.verificationStatus === 'Tier 2 Pending';
+      const newStatus = isTier2 ? 'Tier 2 Verified' : 'Tier 1 Verified';
+      
+      await updateDoc(doc(db, 'organizations', org.id), {
+        verificationStatus: newStatus,
         rejectionReason: ''
       });
       await fetchPending();
@@ -113,15 +127,18 @@ function AdminKYCManager() {
     }
   };
 
-  const handleReject = async (orgId: string) => {
+  const handleReject = async (org: any) => {
     if (!reason.trim()) {
-      alert("Harap masukkan alasan penolakan!");
+      alert("Please enter a rejection reason.");
       return;
     }
     setProcessing(true);
     try {
-      await updateDoc(doc(db, 'organizations', orgId), {
-        verificationStatus: 'Rejected',
+      const isTier2 = org.verificationStatus === 'Tier 2 Pending';
+      const newStatus = isTier2 ? 'Tier 2 Rejected' : 'Tier 1 Rejected';
+
+      await updateDoc(doc(db, 'organizations', org.id), {
+        verificationStatus: newStatus,
         rejectionReason: reason
       });
       setRejectingId('');
@@ -142,7 +159,7 @@ function AdminKYCManager() {
       <div className="flex justify-between items-end mb-8">
         <div>
           <h1 className="text-2xl font-bold text-white mb-2">KYC Approvals</h1>
-          <p className="text-sm text-gray-400">Tinjau dan setujui pendaftaran perusahaan baru.</p>
+          <p className="text-sm text-gray-400">Review and approve business verification requests.</p>
         </div>
         <button onClick={fetchPending} className="bg-gray-800 px-4 py-2 rounded-lg text-sm text-white hover:bg-gray-700 font-bold border border-gray-700">Refresh Data</button>
       </div>
@@ -155,69 +172,60 @@ function AdminKYCManager() {
         </div>
       ) : (
         <div className="space-y-4">
-          {pendingOrgs.map(org => (
+          {pendingOrgs.map(org => {
+            const isTier2 = org.verificationStatus === 'Tier 2 Pending';
+            return (
             <div key={org.id} className="bg-[#101922] border border-gray-800 p-6 rounded-xl flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
               <div>
                 <h3 className="text-lg font-bold text-white flex items-center gap-3">
                   {org.name} 
                   <span className="bg-[#d8b65c]/10 text-[#d8b65c] text-[10px] px-2 py-0.5 rounded uppercase font-bold border border-[#d8b65c]/20">{org.type}</span>
+                  <span className="bg-blue-500/10 text-blue-400 text-[10px] px-2 py-0.5 rounded uppercase font-bold border border-blue-500/20">{org.verificationStatus}</span>
                 </h3>
                 <p className="text-sm text-gray-500 mt-1">Submitted: {new Date(org.submittedAt).toLocaleString()}</p>
                 
                 {org.documents && (
                   <div className="flex flex-wrap gap-2 mt-4">
-                    {org.documents.incorporation && (
-                      <a href={org.documents.incorporation.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-xs bg-blue-500/10 hover:bg-blue-500/20 px-2.5 py-1 rounded-lg border border-blue-500/20 transition-colors font-medium">
-                        <FileText size={14} /> Incorporation
+                    {Object.entries(org.documents).map(([key, docInfo]: [string, any]) => (
+                      <a key={key} href={docInfo.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-xs bg-blue-500/10 hover:bg-blue-500/20 px-2.5 py-1 rounded-lg border border-blue-500/20 transition-colors font-medium">
+                        <FileText size={14} /> <span className="capitalize">{key}</span>
                       </a>
-                    )}
-                    {org.documents.tax && (
-                      <a href={org.documents.tax.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-xs bg-blue-500/10 hover:bg-blue-500/20 px-2.5 py-1 rounded-lg border border-blue-500/20 transition-colors font-medium">
-                        <FileText size={14} /> Tax ID
-                      </a>
-                    )}
-                    {org.documents.id && (
-                      <a href={org.documents.id.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-xs bg-blue-500/10 hover:bg-blue-500/20 px-2.5 py-1 rounded-lg border border-blue-500/20 transition-colors font-medium">
-                        <FileText size={14} /> Director ID
-                      </a>
-                    )}
+                    ))}
                   </div>
                 )}
-                {org.documentUrl && !org.documents && (
-                  <a href={org.documentUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-xs mt-4 bg-blue-500/10 hover:bg-blue-500/20 px-2.5 py-1 rounded-lg border border-blue-500/20 transition-colors font-medium">
-                    <FileText size={14} /> Legacy Document
-                  </a>
+                
+                {rejectingId === org.id && (
+                  <div className="mt-4 bg-[#070b10] p-3 rounded-lg border border-red-500/30">
+                    <input 
+                      type="text" 
+                      placeholder="Rejection Reason..." 
+                      className="w-full bg-transparent text-sm text-white outline-none mb-3"
+                      value={reason}
+                      onChange={e => setReason(e.target.value)}
+                    />
+                    <div className="flex gap-2 justify-end">
+                      <button onClick={() => setRejectingId('')} className="px-3 py-1.5 text-xs text-gray-400 hover:text-white font-medium">Cancel</button>
+                      <button onClick={() => handleReject(org)} disabled={processing} className="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1 shadow-lg shadow-red-500/20">
+                        Submit Rejection <X size={14}/>
+                      </button>
+                    </div>
+                  </div>
                 )}
               </div>
               
-              {rejectingId === org.id ? (
-                <div className="flex flex-col gap-2 w-full md:w-auto bg-[#0c131b] p-3 rounded-lg border border-gray-800">
-                  <textarea 
-                    value={reason} 
-                    onChange={e => setReason(e.target.value)} 
-                    placeholder="Reason for rejection (e.g., ID unclear, missing pages)" 
-                    className="bg-black border border-red-500/30 rounded-lg p-2.5 text-sm text-white min-w-[280px] focus:outline-none focus:border-red-500 transition-colors"
-                    rows={2}
-                  />
-                  <div className="flex gap-2 justify-end">
-                    <button onClick={() => setRejectingId('')} className="px-3 py-1.5 text-xs text-gray-400 hover:text-white font-medium">Cancel</button>
-                    <button onClick={() => handleReject(org.id)} disabled={processing} className="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1 shadow-lg shadow-red-500/20">
-                      Submit Rejection <X size={14}/>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex gap-3 w-full md:w-auto">
-                  <button onClick={() => setRejectingId(org.id)} disabled={processing} className="flex-1 md:flex-none bg-gray-800 hover:bg-red-500/10 text-gray-300 hover:text-red-400 border border-gray-700 hover:border-red-500/50 px-5 py-2.5 rounded-lg text-sm font-bold transition-all">
+              {rejectingId !== org.id && (
+                <div className="flex gap-2 w-full md:w-auto mt-4 md:mt-0">
+                  <button onClick={() => setRejectingId(org.id)} disabled={processing} className="flex-1 md:flex-none px-4 py-2 bg-[#070b10] text-gray-400 hover:text-red-400 border border-gray-800 hover:border-red-500/50 rounded-lg text-sm font-bold transition-colors">
                     Reject
                   </button>
-                  <button onClick={() => handleApprove(org.id)} disabled={processing} className="flex-1 md:flex-none bg-green-600 hover:bg-green-500 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition-colors flex items-center justify-center gap-2 shadow-lg shadow-green-600/20">
-                    Approve KYC <Check size={16} />
+                  <button onClick={() => handleApprove(org)} disabled={processing} className="flex-1 md:flex-none px-4 py-2 bg-[#d8b65c] text-black hover:bg-[#e0c274] rounded-lg text-sm font-bold transition-colors shadow-lg shadow-[#d8b65c]/20 flex items-center justify-center gap-2">
+                    <Check size={16}/> Approve {isTier2 ? 'Tier 2' : 'Tier 1'}
                   </button>
                 </div>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

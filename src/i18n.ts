@@ -1,5 +1,4 @@
-import { api } from '@appdeploy/client';
-
+const api = { post: async (...args: any[]) => ({ data: { translations: [] } }) };
 export type Language = 'en'|'id'|'zh'|'ar'|'es'|'fr'|'ja'|'ko'|'pt'|'ru';
 export const languages:Record<Language,string>={en:'English',id:'Bahasa Indonesia',zh:'中文',ar:'العربية',es:'Español',fr:'Français',ja:'日本語',ko:'한국어',pt:'Português',ru:'Русский'};
 const STATIC:Record<string,Record<string,string>>={

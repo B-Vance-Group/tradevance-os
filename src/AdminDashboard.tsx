@@ -150,8 +150,8 @@ function AdminKYCManager() {
       {pendingOrgs.length === 0 ? (
         <div className="text-center py-16 bg-[#101922] border border-dashed border-gray-800 rounded-2xl">
           <CheckCircle2 size={48} className="mx-auto text-gray-600 mb-4" />
-          <h3 className="text-lg text-white font-bold mb-1">Semua Bersih!</h3>
-          <p className="text-gray-500 text-sm">Tidak ada pengajuan verifikasi yang tertunda saat ini.</p>
+          <h3 className="text-lg text-white font-bold mb-1">All Clear!</h3>
+          <p className="text-gray-500 text-sm">No pending KYC verification requests at this time.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -162,10 +162,30 @@ function AdminKYCManager() {
                   {org.name} 
                   <span className="bg-[#d8b65c]/10 text-[#d8b65c] text-[10px] px-2 py-0.5 rounded uppercase font-bold border border-[#d8b65c]/20">{org.type}</span>
                 </h3>
-                <p className="text-sm text-gray-500 mt-1">Diajukan: {new Date(org.submittedAt).toLocaleString('id-ID')}</p>
-                {org.documentUrl && (
-                  <a href={org.documentUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 text-sm mt-4 bg-blue-500/10 hover:bg-blue-500/20 px-3 py-1.5 rounded-lg border border-blue-500/20 transition-colors font-medium">
-                    <FileText size={16} /> Buka PDF Dokumen Legal
+                <p className="text-sm text-gray-500 mt-1">Submitted: {new Date(org.submittedAt).toLocaleString()}</p>
+                
+                {org.documents && (
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    {org.documents.incorporation && (
+                      <a href={org.documents.incorporation.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-xs bg-blue-500/10 hover:bg-blue-500/20 px-2.5 py-1 rounded-lg border border-blue-500/20 transition-colors font-medium">
+                        <FileText size={14} /> Incorporation
+                      </a>
+                    )}
+                    {org.documents.tax && (
+                      <a href={org.documents.tax.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-xs bg-blue-500/10 hover:bg-blue-500/20 px-2.5 py-1 rounded-lg border border-blue-500/20 transition-colors font-medium">
+                        <FileText size={14} /> Tax ID
+                      </a>
+                    )}
+                    {org.documents.id && (
+                      <a href={org.documents.id.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-xs bg-blue-500/10 hover:bg-blue-500/20 px-2.5 py-1 rounded-lg border border-blue-500/20 transition-colors font-medium">
+                        <FileText size={14} /> Director ID
+                      </a>
+                    )}
+                  </div>
+                )}
+                {org.documentUrl && !org.documents && (
+                  <a href={org.documentUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-xs mt-4 bg-blue-500/10 hover:bg-blue-500/20 px-2.5 py-1 rounded-lg border border-blue-500/20 transition-colors font-medium">
+                    <FileText size={14} /> Legacy Document
                   </a>
                 )}
               </div>
@@ -175,24 +195,24 @@ function AdminKYCManager() {
                   <textarea 
                     value={reason} 
                     onChange={e => setReason(e.target.value)} 
-                    placeholder="Alasan penolakan (misal: NIB tidak terbaca, KTP buram)" 
+                    placeholder="Reason for rejection (e.g., ID unclear, missing pages)" 
                     className="bg-black border border-red-500/30 rounded-lg p-2.5 text-sm text-white min-w-[280px] focus:outline-none focus:border-red-500 transition-colors"
                     rows={2}
                   />
                   <div className="flex gap-2 justify-end">
-                    <button onClick={() => setRejectingId('')} className="px-3 py-1.5 text-xs text-gray-400 hover:text-white font-medium">Batal</button>
+                    <button onClick={() => setRejectingId('')} className="px-3 py-1.5 text-xs text-gray-400 hover:text-white font-medium">Cancel</button>
                     <button onClick={() => handleReject(org.id)} disabled={processing} className="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1 shadow-lg shadow-red-500/20">
-                      Kirim Penolakan <X size={14}/>
+                      Submit Rejection <X size={14}/>
                     </button>
                   </div>
                 </div>
               ) : (
                 <div className="flex gap-3 w-full md:w-auto">
                   <button onClick={() => setRejectingId(org.id)} disabled={processing} className="flex-1 md:flex-none bg-gray-800 hover:bg-red-500/10 text-gray-300 hover:text-red-400 border border-gray-700 hover:border-red-500/50 px-5 py-2.5 rounded-lg text-sm font-bold transition-all">
-                    Tolak
+                    Reject
                   </button>
                   <button onClick={() => handleApprove(org.id)} disabled={processing} className="flex-1 md:flex-none bg-green-600 hover:bg-green-500 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition-colors flex items-center justify-center gap-2 shadow-lg shadow-green-600/20">
-                    Setujui Validasi <Check size={16} />
+                    Approve KYC <Check size={16} />
                   </button>
                 </div>
               )}

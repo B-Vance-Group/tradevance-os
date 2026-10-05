@@ -3,6 +3,7 @@ import { Globe, Users, Package, Activity, Network, BrainCircuit, ShieldCheck, Ar
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import PublicExplorer from './PublicExplorer';
+import LanguageSwitcher from './LanguageSwitcher';
 
 const DashboardMockup = () => (
     <div className="relative w-full max-w-[600px] mx-auto xl:ml-auto opacity-90 hover:opacity-100 transition-opacity duration-700 hidden lg:block">
@@ -131,6 +132,7 @@ export default function LandingPage() {
                             <button onClick={() => openExplorer('overview')} className="hover:text-white flex items-center gap-1">Company <ChevronDown size={14}/></button>
                         </nav>
                         <div className="flex items-center gap-4">
+                            <LanguageSwitcher />
                             <button onClick={() => navigate('/login')} className="text-sm font-bold hover:text-gray-300">Sign In</button>
                             <button onClick={() => navigate('/login')} className="bg-[#d8b65c] hover:bg-[#c9a34a] text-black font-bold px-5 py-2.5 rounded-lg text-sm transition-colors shadow-lg shadow-[#d8b65c]/20 flex items-center gap-2">
                                 <Lock size={14} /> Create Account

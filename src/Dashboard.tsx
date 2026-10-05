@@ -8,6 +8,7 @@ import {
 import VerificationCenter from './components/VerificationCenter';
 import RFQManager from './components/RFQManager';
 import TradeRoom from './components/TradeRoom';
+import LanguageSwitcher from './LanguageSwitcher';
 
 export default function Dashboard() {
     const { userData, logout } = useAuth();
@@ -88,7 +89,7 @@ export default function Dashboard() {
 
                     <div className="flex items-center gap-3 md:gap-6">
                         <div className="hidden md:flex items-center gap-4 text-gray-400">
-                            <button className="hover:text-white"><Globe size={18}/></button>
+                            <LanguageSwitcher />
                             <button className="hover:text-white relative">
                                 <Bell size={18}/>
                             </button>

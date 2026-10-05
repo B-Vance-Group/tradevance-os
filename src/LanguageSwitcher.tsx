@@ -39,19 +39,19 @@ export default function LanguageSwitcher() {
     <div className="relative z-50">
       <button 
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 text-gray-400 hover:text-white bg-[#0c131b] border border-gray-800 px-3 py-1.5 rounded-full text-xs font-medium transition-colors"
+        className="flex items-center gap-2 dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900 dark:bg-[#0c131b] bg-white border dark:border-gray-800 border-gray-200 px-3 py-1.5 rounded-full text-xs font-medium transition-colors"
       >
         <Globe size={14} /> 
         <span className="uppercase">{lang}</span>
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-48 bg-[#101922] border border-gray-800 rounded-lg shadow-xl overflow-hidden py-1">
+        <div className="absolute right-0 top-full mt-2 w-48 dark:bg-[#101922] bg-white border dark:border-gray-800 border-gray-200 rounded-lg shadow-xl overflow-hidden py-1">
           {languages.map(l => (
             <button
               key={l.code}
               onClick={() => changeLang(l.code)}
-              className={`w-full text-left px-4 py-2 text-xs transition-colors ${lang === l.code ? 'bg-[#d8b65c]/10 text-[#d8b65c] font-bold' : 'text-gray-300 hover:bg-gray-800 hover:text-white'}`}
+              className={`w-full text-left px-4 py-2 text-xs transition-colors ${lang === l.code ? 'bg-[#d8b65c]/10 text-[#d8b65c] font-bold' : 'dark:text-gray-300 text-gray-700 hover:dark:bg-gray-800 bg-gray-100 hover:dark:text-white text-gray-900'}`}
             >
               {l.name}
             </button>

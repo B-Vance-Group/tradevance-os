@@ -71,9 +71,9 @@ export default function RFQManager() {
   if (loading) return <div className="text-gray-500">Loading opportunities...</div>;
 
   return (
-    <div className="bg-[#070b10] flex-1 p-6">
+    <div className="dark:bg-[#070b10] bg-gray-50 flex-1 p-6">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-white">RFQ & Tenders</h1>
+        <h1 className="text-2xl font-bold dark:text-white text-gray-900">RFQ & Tenders</h1>
         {userData?.role === 'Buyer' && (
           <button 
             onClick={() => setShowCreate(true)}
@@ -84,21 +84,21 @@ export default function RFQManager() {
       </div>
 
       {showCreate ? (
-        <div className="bg-[#101922] border border-gray-800 p-6 rounded-xl max-w-2xl">
-          <h2 className="text-xl font-bold text-white mb-4">Create New Demand</h2>
+        <div className="dark:bg-[#101922] bg-white border dark:border-gray-800 border-gray-200 p-6 rounded-xl max-w-2xl">
+          <h2 className="text-xl font-bold dark:text-white text-gray-900 mb-4">Create New Demand</h2>
           <form onSubmit={handleCreateRFQ} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">Commodity / Product</label>
-              <input required value={form.commodity} onChange={e => setForm({...form, commodity: e.target.value})} type="text" className="w-full bg-[#0c131b] border border-gray-700 rounded-lg p-2.5 text-white" placeholder="e.g. Robusta Coffee Grade 1" />
+              <label className="block text-sm font-medium dark:text-gray-400 text-gray-600 mb-1">Commodity / Product</label>
+              <input required value={form.commodity} onChange={e => setForm({...form, commodity: e.target.value})} type="text" className="w-full dark:bg-[#0c131b] bg-white border dark:border-gray-700 border-gray-300 rounded-lg p-2.5 dark:text-white text-gray-900" placeholder="e.g. Robusta Coffee Grade 1" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-400 mb-1">Quantity</label>
-                <input required value={form.quantity} onChange={e => setForm({...form, quantity: e.target.value})} type="text" className="w-full bg-[#0c131b] border border-gray-700 rounded-lg p-2.5 text-white" placeholder="e.g. 500 MT" />
+                <label className="block text-sm font-medium dark:text-gray-400 text-gray-600 mb-1">Quantity</label>
+                <input required value={form.quantity} onChange={e => setForm({...form, quantity: e.target.value})} type="text" className="w-full dark:bg-[#0c131b] bg-white border dark:border-gray-700 border-gray-300 rounded-lg p-2.5 dark:text-white text-gray-900" placeholder="e.g. 500 MT" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-400 mb-1">Incoterm</label>
-                <select value={form.incoterm} onChange={e => setForm({...form, incoterm: e.target.value})} className="w-full bg-[#0c131b] border border-gray-700 rounded-lg p-2.5 text-white">
+                <label className="block text-sm font-medium dark:text-gray-400 text-gray-600 mb-1">Incoterm</label>
+                <select value={form.incoterm} onChange={e => setForm({...form, incoterm: e.target.value})} className="w-full dark:bg-[#0c131b] bg-white border dark:border-gray-700 border-gray-300 rounded-lg p-2.5 dark:text-white text-gray-900">
                   <option>FOB</option>
                   <option>CIF</option>
                   <option>EXW</option>
@@ -107,11 +107,11 @@ export default function RFQManager() {
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">Destination Port</label>
-              <input required value={form.destination} onChange={e => setForm({...form, destination: e.target.value})} type="text" className="w-full bg-[#0c131b] border border-gray-700 rounded-lg p-2.5 text-white" placeholder="e.g. Port of Rotterdam" />
+              <label className="block text-sm font-medium dark:text-gray-400 text-gray-600 mb-1">Destination Port</label>
+              <input required value={form.destination} onChange={e => setForm({...form, destination: e.target.value})} type="text" className="w-full dark:bg-[#0c131b] bg-white border dark:border-gray-700 border-gray-300 rounded-lg p-2.5 dark:text-white text-gray-900" placeholder="e.g. Port of Rotterdam" />
             </div>
             <div className="flex justify-end gap-3 mt-6">
-              <button type="button" onClick={() => setShowCreate(false)} className="px-4 py-2 text-gray-400 hover:text-white">Cancel</button>
+              <button type="button" onClick={() => setShowCreate(false)} className="px-4 py-2 dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900">Cancel</button>
               <button type="submit" className="bg-[#d8b65c] text-[#070b10] px-6 py-2 rounded-lg font-bold">Publish Demand</button>
             </div>
           </form>
@@ -119,23 +119,23 @@ export default function RFQManager() {
       ) : (
         <div className="grid grid-cols-1 gap-4">
           {rfqs.length === 0 ? (
-            <div className="bg-[#101922] rounded-xl border border-gray-800 p-12 text-center text-gray-400">
+            <div className="dark:bg-[#101922] bg-white rounded-xl border dark:border-gray-800 border-gray-200 p-12 text-center dark:text-gray-400 text-gray-600">
               <FileText size={48} className="mx-auto mb-4 opacity-50" />
-              <h2 className="text-lg font-bold text-white mb-2">No Active RFQs</h2>
+              <h2 className="text-lg font-bold dark:text-white text-gray-900 mb-2">No Active RFQs</h2>
               <p className="text-sm">
                 {userData?.role === 'Buyer' ? "You haven't created any demand yet. Click 'Create RFQ' to start sourcing." : "No eligible demands matched your profile at the moment."}
               </p>
             </div>
           ) : (
             rfqs.map(rfq => (
-              <div key={rfq.id} className="bg-[#101922] border border-gray-800 rounded-xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-gray-700 transition-colors">
+              <div key={rfq.id} className="dark:bg-[#101922] bg-white border dark:border-gray-800 border-gray-200 rounded-xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:dark:border-gray-700 border-gray-300 transition-colors">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
                     <span className="bg-blue-500/10 text-blue-500 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">{rfq.status}</span>
                     <span className="text-gray-500 text-xs font-mono">ID: {rfq.id.slice(0,8).toUpperCase()}</span>
                   </div>
-                  <h3 className="text-lg font-bold text-white">{rfq.commodity}</h3>
-                  <div className="flex items-center gap-4 mt-2 text-sm text-gray-400">
+                  <h3 className="text-lg font-bold dark:text-white text-gray-900">{rfq.commodity}</h3>
+                  <div className="flex items-center gap-4 mt-2 text-sm dark:text-gray-400 text-gray-600">
                     <span className="flex items-center gap-1.5"><Search size={14}/> {rfq.quantity}</span>
                     <span className="flex items-center gap-1.5"><ArrowRight size={14}/> {rfq.incoterm} {rfq.destination}</span>
                   </div>
@@ -144,18 +144,18 @@ export default function RFQManager() {
                 <div className="flex flex-col items-end gap-2 w-full md:w-auto">
                   <div className="flex items-center gap-2 text-sm">
                     <span className="text-gray-500">Buyer:</span>
-                    <span className="text-white font-medium flex items-center gap-1">
+                    <span className="dark:text-white text-gray-900 font-medium flex items-center gap-1">
                       {userData?.role === 'Buyer' ? 'You' : rfq.buyerCompany} 
                       {userData?.role !== 'Buyer' && <ShieldCheck size={14} className="text-green-500" title="Verified Buyer"/>}
                     </span>
                   </div>
                   {userData?.role === 'Seller' && (
-                    <button className="w-full md:w-auto bg-gray-800 text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-700 transition-colors">
+                    <button className="w-full md:w-auto dark:bg-gray-800 bg-gray-100 dark:text-white text-gray-900 px-4 py-2 rounded-lg text-sm hover:dark:bg-gray-700 bg-gray-200 transition-colors">
                       Submit Quote
                     </button>
                   )}
                   {userData?.role === 'Buyer' && (
-                    <button className="w-full md:w-auto bg-gray-800 text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-700 transition-colors">
+                    <button className="w-full md:w-auto dark:bg-gray-800 bg-gray-100 dark:text-white text-gray-900 px-4 py-2 rounded-lg text-sm hover:dark:bg-gray-700 bg-gray-200 transition-colors">
                       View Quotes (0)
                     </button>
                   )}

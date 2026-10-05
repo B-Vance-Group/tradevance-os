@@ -133,7 +133,7 @@ export default function AuthPage() {
                 <form className="flex flex-col gap-4 mb-8" onSubmit={handleAuth}>
                     {isSignUp && (
                         <div className="relative">
-                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-sm">🏢</div>
+                            <div className="absolute left-4 top-1/2 -translate-y-1/2 dark:text-gray-400 text-gray-600 font-bold text-sm">🏢</div>
                             <input 
                                 type="text" 
                                 required
@@ -145,7 +145,7 @@ export default function AuthPage() {
                         </div>
                     )}
                     <div className="relative">
-                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 dark:text-gray-400 text-gray-600" size={18} />
                         <input 
                             type="email" 
                             required
@@ -156,7 +156,7 @@ export default function AuthPage() {
                         />
                     </div>
                     <div className="relative">
-                        <LockKeyhole className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                        <LockKeyhole className="absolute left-4 top-1/2 -translate-y-1/2 dark:text-gray-400 text-gray-600" size={18} />
                         <input 
                             type="password" 
                             required
@@ -177,14 +177,14 @@ export default function AuthPage() {
                         </div>
                     )}
                     
-                    <button disabled={loading} type="submit" className="w-full bg-[#bd9a3b] hover:bg-[#a68631] disabled:opacity-50 text-white font-bold py-3.5 rounded-xl transition-colors shadow-lg shadow-[#bd9a3b]/20 flex justify-center items-center gap-2">
+                    <button disabled={loading} type="submit" className="w-full bg-[#bd9a3b] hover:bg-[#a68631] disabled:opacity-50 dark:text-white text-gray-900 font-bold py-3.5 rounded-xl transition-colors shadow-lg shadow-[#bd9a3b]/20 flex justify-center items-center gap-2">
                         <Lock size={16} /> {isSignUp ? 'Create account' : 'Sign in securely'} <ArrowRight size={16} />
                     </button>
                 </form>
 
                 <div className="flex items-center gap-4 mb-8">
                     <div className="h-px bg-gray-200 flex-1"></div>
-                    <span className="text-gray-400 text-xs font-bold uppercase tracking-wider">OR</span>
+                    <span className="dark:text-gray-400 text-gray-600 text-xs font-bold uppercase tracking-wider">OR</span>
                     <div className="h-px bg-gray-200 flex-1"></div>
                 </div>
 

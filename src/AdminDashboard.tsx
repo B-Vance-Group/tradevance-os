@@ -25,14 +25,14 @@ export default function AdminDashboard() {
     };
 
     if (loading || !userData || userData.role !== 'Operator') {
-        return <div className="min-h-screen bg-[#070b10] text-white flex items-center justify-center">Loading Admin Environment...</div>;
+        return <div className="min-h-screen dark:bg-[#070b10] bg-gray-50 dark:text-white text-gray-900 flex items-center justify-center">Loading Admin Environment...</div>;
     }
 
     return (
-        <div className="flex min-h-screen bg-[#070b10] text-white font-sans">
+        <div className="flex min-h-screen dark:bg-[#070b10] bg-gray-50 dark:text-white text-gray-900 font-sans">
             {/* Sidebar */}
-            <div className="w-64 bg-[#0c131b] border-r border-gray-800 flex flex-col hidden md:flex">
-                <div className="h-16 flex items-center px-6 border-b border-gray-800">
+            <div className="w-64 dark:bg-[#0c131b] bg-white border-r dark:border-gray-800 border-gray-200 flex flex-col hidden md:flex">
+                <div className="h-16 flex items-center px-6 border-b dark:border-gray-800 border-gray-200">
                     <span className="text-red-500 font-bold text-lg flex items-center gap-2"><ShieldAlert size={20}/> ADMIN OS</span>
                 </div>
                 <div className="p-4 flex-1">
@@ -41,12 +41,12 @@ export default function AdminDashboard() {
                         <a href="#" className="flex items-center gap-3 px-3 py-2 bg-red-500/10 text-red-500 rounded-lg text-sm font-bold border border-red-500/20">
                             <ShieldCheck size={16}/> KYC Approvals
                         </a>
-                        <a href="#" className="flex items-center gap-3 px-3 py-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg text-sm font-medium transition-colors">
+                        <a href="#" className="flex items-center gap-3 px-3 py-2 dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900 hover:dark:bg-gray-800 bg-gray-100 rounded-lg text-sm font-medium transition-colors">
                             <FileText size={16}/> RFQ Monitoring
                         </a>
                     </nav>
                 </div>
-                <div className="p-4 border-t border-gray-800">
+                <div className="p-4 border-t dark:border-gray-800 border-gray-200">
                     <div className="flex items-center gap-3 mb-4 px-2">
                         <div className="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center font-bold text-xs">OP</div>
                         <div>
@@ -54,7 +54,7 @@ export default function AdminDashboard() {
                             <div className="text-[10px] text-gray-500">System Operator</div>
                         </div>
                     </div>
-                    <button onClick={handleLogout} className="w-full flex items-center gap-2 justify-center py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg text-xs font-bold transition-colors">
+                    <button onClick={handleLogout} className="w-full flex items-center gap-2 justify-center py-2 dark:bg-gray-800 bg-gray-100 hover:dark:bg-gray-700 bg-gray-200 dark:text-gray-300 text-gray-700 rounded-lg text-xs font-bold transition-colors">
                         <LogOut size={14}/> Secure Sign Out
                     </button>
                 </div>
@@ -62,7 +62,7 @@ export default function AdminDashboard() {
 
             {/* Main Content */}
             <div className="flex-1 flex flex-col h-screen overflow-hidden">
-                <header className="h-16 bg-[#0c131b] border-b border-gray-800 flex items-center px-6 justify-between md:justify-end">
+                <header className="h-16 dark:bg-[#0c131b] bg-white border-b dark:border-gray-800 border-gray-200 flex items-center px-6 justify-between md:justify-end">
                     <div className="md:hidden font-bold text-red-500 flex items-center gap-2">
                         <ShieldAlert size={18}/> ADMIN OS
                     </div>
@@ -158,16 +158,16 @@ function AdminKYCManager() {
     <div className="max-w-4xl mx-auto">
       <div className="flex justify-between items-end mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-white mb-2">KYC Approvals</h1>
-          <p className="text-sm text-gray-400">Review and approve business verification requests.</p>
+          <h1 className="text-2xl font-bold dark:text-white text-gray-900 mb-2">KYC Approvals</h1>
+          <p className="text-sm dark:text-gray-400 text-gray-600">Review and approve business verification requests.</p>
         </div>
-        <button onClick={fetchPending} className="bg-gray-800 px-4 py-2 rounded-lg text-sm text-white hover:bg-gray-700 font-bold border border-gray-700">Refresh Data</button>
+        <button onClick={fetchPending} className="dark:bg-gray-800 bg-gray-100 px-4 py-2 rounded-lg text-sm dark:text-white text-gray-900 hover:dark:bg-gray-700 bg-gray-200 font-bold border dark:border-gray-700 border-gray-300">Refresh Data</button>
       </div>
 
       {pendingOrgs.length === 0 ? (
-        <div className="text-center py-16 bg-[#101922] border border-dashed border-gray-800 rounded-2xl">
+        <div className="text-center py-16 dark:bg-[#101922] bg-white border border-dashed dark:border-gray-800 border-gray-200 rounded-2xl">
           <CheckCircle2 size={48} className="mx-auto text-gray-600 mb-4" />
-          <h3 className="text-lg text-white font-bold mb-1">All Clear!</h3>
+          <h3 className="text-lg dark:text-white text-gray-900 font-bold mb-1">All Clear!</h3>
           <p className="text-gray-500 text-sm">No pending KYC verification requests at this time.</p>
         </div>
       ) : (
@@ -175,9 +175,9 @@ function AdminKYCManager() {
           {pendingOrgs.map(org => {
             const isTier2 = org.verificationStatus === 'Tier 2 Pending';
             return (
-            <div key={org.id} className="bg-[#101922] border border-gray-800 p-6 rounded-xl flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
+            <div key={org.id} className="dark:bg-[#101922] bg-white border dark:border-gray-800 border-gray-200 p-6 rounded-xl flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
               <div>
-                <h3 className="text-lg font-bold text-white flex items-center gap-3">
+                <h3 className="text-lg font-bold dark:text-white text-gray-900 flex items-center gap-3">
                   {org.name} 
                   <span className="bg-[#d8b65c]/10 text-[#d8b65c] text-[10px] px-2 py-0.5 rounded uppercase font-bold border border-[#d8b65c]/20">{org.type}</span>
                   <span className="bg-blue-500/10 text-blue-400 text-[10px] px-2 py-0.5 rounded uppercase font-bold border border-blue-500/20">{org.verificationStatus}</span>
@@ -195,17 +195,17 @@ function AdminKYCManager() {
                 )}
                 
                 {rejectingId === org.id && (
-                  <div className="mt-4 bg-[#070b10] p-3 rounded-lg border border-red-500/30">
+                  <div className="mt-4 dark:bg-[#070b10] bg-gray-50 p-3 rounded-lg border border-red-500/30">
                     <input 
                       type="text" 
                       placeholder="Rejection Reason..." 
-                      className="w-full bg-transparent text-sm text-white outline-none mb-3"
+                      className="w-full bg-transparent text-sm dark:text-white text-gray-900 outline-none mb-3"
                       value={reason}
                       onChange={e => setReason(e.target.value)}
                     />
                     <div className="flex gap-2 justify-end">
-                      <button onClick={() => setRejectingId('')} className="px-3 py-1.5 text-xs text-gray-400 hover:text-white font-medium">Cancel</button>
-                      <button onClick={() => handleReject(org)} disabled={processing} className="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1 shadow-lg shadow-red-500/20">
+                      <button onClick={() => setRejectingId('')} className="px-3 py-1.5 text-xs dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900 font-medium">Cancel</button>
+                      <button onClick={() => handleReject(org)} disabled={processing} className="bg-red-500 hover:bg-red-600 dark:text-white text-gray-900 px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1 shadow-lg shadow-red-500/20">
                         Submit Rejection <X size={14}/>
                       </button>
                     </div>
@@ -215,7 +215,7 @@ function AdminKYCManager() {
               
               {rejectingId !== org.id && (
                 <div className="flex gap-2 w-full md:w-auto mt-4 md:mt-0">
-                  <button onClick={() => setRejectingId(org.id)} disabled={processing} className="flex-1 md:flex-none px-4 py-2 bg-[#070b10] text-gray-400 hover:text-red-400 border border-gray-800 hover:border-red-500/50 rounded-lg text-sm font-bold transition-colors">
+                  <button onClick={() => setRejectingId(org.id)} disabled={processing} className="flex-1 md:flex-none px-4 py-2 dark:bg-[#070b10] bg-gray-50 dark:text-gray-400 text-gray-600 hover:text-red-400 border dark:border-gray-800 border-gray-200 hover:border-red-500/50 rounded-lg text-sm font-bold transition-colors">
                     Reject
                   </button>
                   <button onClick={() => handleApprove(org)} disabled={processing} className="flex-1 md:flex-none px-4 py-2 bg-[#d8b65c] text-black hover:bg-[#e0c274] rounded-lg text-sm font-bold transition-colors shadow-lg shadow-[#d8b65c]/20 flex items-center justify-center gap-2">

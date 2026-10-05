@@ -9,6 +9,7 @@ import VerificationCenter from './components/VerificationCenter';
 import RFQManager from './components/RFQManager';
 import TradeRoom from './components/TradeRoom';
 import LanguageSwitcher from './LanguageSwitcher';
+import ThemeSwitcher from './ThemeSwitcher';
 
 export default function Dashboard() {
     const { userData, logout } = useAuth();
@@ -16,17 +17,17 @@ export default function Dashboard() {
     const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
     return (
-        <div className="flex min-h-screen bg-[#070b10] text-[#eef2f6] font-sans">
+        <div className="flex min-h-screen dark:bg-[#070b10] bg-gray-50 dark:text-[#eef2f6] text-gray-900 font-sans">
             
             {/* SIDEBAR (Mobile Drawer & Desktop Fixed) */}
-            <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#101922] border-r border-gray-800 flex flex-col transform transition-transform duration-300 md:translate-x-0 md:relative ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-                <div className="p-4 flex items-center gap-2 border-b border-gray-800 h-16 flex-shrink-0">
+            <div className={`fixed inset-y-0 left-0 z-50 w-64 dark:bg-[#101922] bg-white border-r dark:border-gray-800 border-gray-200 flex flex-col transform transition-transform duration-300 md:translate-x-0 md:relative ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+                <div className="p-4 flex items-center gap-2 border-b dark:border-gray-800 border-gray-200 h-16 flex-shrink-0">
                     <img src="/logo.png" alt="Tradevance Logo" className="w-10 h-10 object-contain" />
                     <div className="flex flex-col flex-1">
-                        <span className="font-bold text-sm tracking-wide text-white">TRADEVANCE</span>
-                        <span className="text-[8px] text-[#75818d] tracking-widest uppercase">AI Global Trade Network</span>
+                        <span className="font-bold text-sm tracking-wide dark:text-white text-gray-900">TRADEVANCE</span>
+                        <span className="text-[8px] dark:text-[#75818d] text-gray-500 tracking-widest uppercase">AI Global Trade Network</span>
                     </div>
-                    <button onClick={() => setMobileMenuOpen(false)} className="md:hidden text-gray-400 hover:text-white"><X size={20}/></button>
+                    <button onClick={() => setMobileMenuOpen(false)} className="md:hidden dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900"><X size={20}/></button>
                 </div>
 
                 <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-6">
@@ -63,7 +64,7 @@ export default function Dashboard() {
             {/* OVERLAY FOR MOBILE SIDEBAR */}
             {mobileMenuOpen && (
                 <div 
-                    className="fixed inset-0 bg-black/60 z-40 md:hidden" 
+                    className="fixed inset-0 dark:bg-black bg-white/60 z-40 md:hidden" 
                     onClick={() => setMobileMenuOpen(false)}
                 ></div>
             )}
@@ -72,48 +73,49 @@ export default function Dashboard() {
             <div className="flex-1 flex flex-col min-h-screen w-full relative">
                 
                 {/* TOP BAR - FIXED */}
-                <header className="sticky top-0 z-30 h-16 border-b border-gray-800 bg-[#0c131b] flex items-center justify-between px-4 md:px-6 w-full shadow-md">
+                <header className="sticky top-0 z-30 h-16 border-b dark:border-gray-800 border-gray-200 dark:bg-[#0c131b] bg-white flex items-center justify-between px-4 md:px-6 w-full shadow-md">
                     <div className="flex items-center">
-                        <button onClick={() => setMobileMenuOpen(true)} className="md:hidden text-gray-400 hover:text-white mr-4 p-1">
+                        <button onClick={() => setMobileMenuOpen(true)} className="md:hidden dark:text-gray-400 text-gray-600 hover:dark:text-white text-gray-900 mr-4 p-1">
                             <MoreVertical size={24}/> {/* Three dots icon as requested */}
                         </button>
-                        <div className="hidden md:flex items-center bg-[#15202b] border border-gray-700 rounded-lg overflow-hidden w-96">
+                        <div className="hidden md:flex items-center bg-[#15202b] border dark:border-gray-700 border-gray-300 rounded-lg overflow-hidden w-96">
                             <div className="flex-1 flex items-center px-3 py-2">
                                 <Search size={16} className="text-gray-500 mr-2"/>
-                                <input type="text" placeholder="Search anything..." className="bg-transparent border-none outline-none w-full text-sm text-white placeholder-gray-500" />
+                                <input type="text" placeholder="Search anything..." className="bg-transparent border-none outline-none w-full text-sm dark:text-white text-gray-900 placeholder-gray-500" />
                             </div>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-3 md:gap-6">
-                        <div className="hidden md:flex items-center gap-4 text-gray-400">
+                        <div className="hidden md:flex items-center gap-4 dark:text-gray-400 text-gray-600">
+                            <ThemeSwitcher />
                             <LanguageSwitcher />
-                            <button className="hover:text-white relative">
+                            <button className="hover:dark:text-white text-gray-900 relative">
                                 <Bell size={18}/>
                             </button>
                         </div>
-                        <div className="flex items-center gap-3 md:border-l border-gray-800 md:pl-6">
+                        <div className="flex items-center gap-3 md:border-l dark:border-gray-800 border-gray-200 md:pl-6">
                             <div className="text-right hidden sm:block">
-                                <div className="text-sm font-bold text-white leading-none mb-1">{userData?.name || 'User'}</div>
-                                <div className="text-[11px] text-gray-400 leading-none">{userData?.company || 'Company'}</div>
+                                <div className="text-sm font-bold dark:text-white text-gray-900 leading-none mb-1">{userData?.name || 'User'}</div>
+                                <div className="text-[11px] dark:text-gray-400 text-gray-600 leading-none">{userData?.company || 'Company'}</div>
                             </div>
-                            <div className="w-9 h-9 rounded-full bg-gray-700 flex items-center justify-center text-sm font-bold text-white uppercase">{userData?.name?.slice(0, 2) || 'U'}</div>
-                            <button onClick={logout} className="ml-2 text-gray-400 hover:text-red-400"><LogOut size={18}/></button>
+                            <div className="w-9 h-9 rounded-full dark:bg-gray-700 bg-gray-200 flex items-center justify-center text-sm font-bold dark:text-white text-gray-900 uppercase">{userData?.name?.slice(0, 2) || 'U'}</div>
+                            <button onClick={logout} className="ml-2 dark:text-gray-400 text-gray-600 hover:text-red-400"><LogOut size={18}/></button>
                         </div>
                     </div>
                 </header>
 
                 {/* SCROLLABLE DASHBOARD CONTENT */}
                 {activeView === "Command Center" ? (
-                    <main className="flex-1 p-4 md:p-6 bg-[#070b10]">
+                    <main className="flex-1 p-4 md:p-6 dark:bg-[#070b10] bg-gray-50">
                         {/* Header */}
                         <div className="flex flex-col md:flex-row md:justify-between md:items-end mb-6 gap-2">
                             <div>
-                                <h1 className="text-2xl font-bold text-white mb-1">Welcome back, {userData?.name?.split(' ')[0] || 'User'}!</h1>
-                                <p className="text-sm text-gray-400">Here's what's happening in your global trade network today.</p>
+                                <h1 className="text-2xl font-bold dark:text-white text-gray-900 mb-1">Welcome back, {userData?.name?.split(' ')[0] || 'User'}!</h1>
+                                <p className="text-sm dark:text-gray-400 text-gray-600">Here's what's happening in your global trade network today.</p>
                             </div>
                             <div className="text-left md:text-right">
-                                <div className="text-sm text-white font-medium">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+                                <div className="text-sm dark:text-white text-gray-900 font-medium">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
                             </div>
                         </div>
 
@@ -130,31 +132,31 @@ export default function Dashboard() {
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6">
                             
                             {/* Market Overview */}
-                            <div className="col-span-1 lg:col-span-8 bg-[#101922] border border-gray-800 rounded-xl p-4 flex flex-col">
+                            <div className="col-span-1 lg:col-span-8 dark:bg-[#101922] bg-white border dark:border-gray-800 border-gray-200 rounded-xl p-4 flex flex-col">
                                 <div className="flex justify-between items-center mb-6">
-                                    <h3 className="font-bold text-white flex items-center gap-2"><LineChart size={16} className="text-[#d8b65c]"/> Market Overview</h3>
+                                    <h3 className="font-bold dark:text-white text-gray-900 flex items-center gap-2"><LineChart size={16} className="text-[#d8b65c]"/> Market Overview</h3>
                                 </div>
-                                <div className="flex-1 flex items-center justify-center min-h-[200px] border border-dashed border-gray-800 rounded-lg">
+                                <div className="flex-1 flex items-center justify-center min-h-[200px] border border-dashed dark:border-gray-800 border-gray-200 rounded-lg">
                                     <span className="text-gray-500 text-sm">No market data available yet. Please complete your profile to unlock insights.</span>
                                 </div>
                             </div>
 
                             {/* AI Copilot */}
-                            <div className="col-span-1 lg:col-span-4 bg-[#101922] border border-[#c9a34a]/30 rounded-xl flex flex-col overflow-hidden relative">
+                            <div className="col-span-1 lg:col-span-4 dark:bg-[#101922] bg-white border border-[#c9a34a]/30 rounded-xl flex flex-col overflow-hidden relative">
                                 <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#d8b65c] to-yellow-600"></div>
-                                <div className="p-4 border-b border-gray-800 flex justify-between items-center bg-[#15202b]/50">
+                                <div className="p-4 border-b dark:border-gray-800 border-gray-200 flex justify-between items-center dark:bg-[#15202b]/50 bg-gray-50">
                                     <div className="flex items-center gap-2">
                                         <span className="text-[#d8b65c]"><Bot size={16}/></span>
-                                        <span className="font-bold text-white text-sm">AI Copilot</span>
+                                        <span className="font-bold dark:text-white text-gray-900 text-sm">AI Copilot</span>
                                     </div>
                                     <span className="flex items-center gap-1 text-[10px] text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full"><div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></div> Online</span>
                                 </div>
                                 <div className="p-4 flex-1 flex flex-col">
-                                    <div className="bg-[#1a2634] rounded-lg p-3 mb-4">
-                                        <p className="text-sm text-gray-300">"Welcome to Tradevance. I am your AI Trade Copilot. Your workspace is currently empty. Would you like me to help you set up your first trade profile?"</p>
+                                    <div className="dark:bg-[#1a2634] bg-gray-100 rounded-lg p-3 mb-4">
+                                        <p className="text-sm dark:text-gray-300 text-gray-700">"Welcome to Tradevance. I am your AI Trade Copilot. Your workspace is currently empty. Would you like me to help you set up your first trade profile?"</p>
                                     </div>
                                     <div className="mt-auto space-y-2">
-                                        <button onClick={() => setActiveView('AI Trade Copilot')} className="w-full text-left p-2.5 rounded-lg border border-gray-700 hover:border-[#d8b65c] hover:bg-[#d8b65c]/5 text-xs text-gray-400 transition-colors">Start setup guide...</button>
+                                        <button onClick={() => setActiveView('AI Trade Copilot')} className="w-full text-left p-2.5 rounded-lg border dark:border-gray-700 border-gray-300 hover:border-[#d8b65c] hover:bg-[#d8b65c]/5 text-xs dark:text-gray-400 text-gray-600 transition-colors">Start setup guide...</button>
                                     </div>
                                 </div>
                             </div>
@@ -162,13 +164,13 @@ export default function Dashboard() {
 
                         {/* Data Tables */}
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                            <div className="col-span-1 lg:col-span-12 bg-[#101922] border border-gray-800 rounded-xl p-4">
+                            <div className="col-span-1 lg:col-span-12 dark:bg-[#101922] bg-white border dark:border-gray-800 border-gray-200 rounded-xl p-4">
                                 <div className="flex justify-between items-center mb-4">
-                                    <h3 className="font-bold text-white text-sm flex items-center gap-2">Active Trades</h3>
+                                    <h3 className="font-bold dark:text-white text-gray-900 text-sm flex items-center gap-2">Active Trades</h3>
                                 </div>
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-sm text-left">
-                                        <thead className="text-xs text-gray-500 uppercase bg-[#0c131b] border-y border-gray-800">
+                                        <thead className="text-xs text-gray-500 uppercase dark:bg-[#0c131b] bg-white border-y dark:border-gray-800 border-gray-200">
                                             <tr>
                                                 <th className="p-3 font-medium">Trade ID</th>
                                                 <th className="p-3 font-medium">Product</th>
@@ -196,13 +198,13 @@ export default function Dashboard() {
                         </div>
                     </main>
                 ) : activeView === "Trade Network" ? (
-                    <main className="flex-1 p-6 bg-[#070b10]">
+                    <main className="flex-1 p-6 dark:bg-[#070b10] bg-gray-50">
                         <h1 className="text-2xl font-bold mb-6">Trade Network</h1>
-                        <div className="bg-[#101922] rounded-xl border border-gray-800 p-8 text-center text-gray-400">
+                        <div className="dark:bg-[#101922] bg-white rounded-xl border dark:border-gray-800 border-gray-200 p-8 text-center dark:text-gray-400 text-gray-600">
                             <Network size={48} className="mx-auto mb-4 opacity-50 text-[#d8b65c]" />
-                            <h2 className="text-lg font-bold text-white mb-2">Network Directory</h2>
+                            <h2 className="text-lg font-bold dark:text-white text-gray-900 mb-2">Network Directory</h2>
                             <p className="text-sm mb-6">Connect with verified buyers and suppliers. Your private network is currently empty.</p>
-                            <button onClick={() => setActiveView('Opportunities')} className="bg-gray-800 hover:bg-gray-700 text-white border border-gray-600 font-bold px-4 py-2 rounded-lg text-sm transition-colors">
+                            <button onClick={() => setActiveView('Opportunities')} className="dark:bg-gray-800 bg-gray-100 hover:dark:bg-gray-700 bg-gray-200 dark:text-white text-gray-900 border border-gray-600 font-bold px-4 py-2 rounded-lg text-sm transition-colors">
                                 Source Public Network via RFQ
                             </button>
                         </div>
@@ -214,23 +216,23 @@ export default function Dashboard() {
                 ) : activeView === "Contracts" ? (
                     <TradeRoom />
                 ) : activeView === "AI Trade Copilot" ? (
-                    <main className="flex-1 p-6 bg-[#070b10]">
+                    <main className="flex-1 p-6 dark:bg-[#070b10] bg-gray-50">
                         <h1 className="text-2xl font-bold mb-6 flex items-center gap-2"><Bot className="text-[#d8b65c]" /> AI Trade Copilot</h1>
-                        <div className="bg-[#101922] rounded-xl border border-gray-800 p-8 text-center text-gray-400">
+                        <div className="dark:bg-[#101922] bg-white rounded-xl border dark:border-gray-800 border-gray-200 p-8 text-center dark:text-gray-400 text-gray-600">
                             <Bot size={48} className="mx-auto mb-4 opacity-50 text-[#d8b65c]" />
-                            <h2 className="text-lg font-bold text-white mb-2">Intelligence Agent Online</h2>
+                            <h2 className="text-lg font-bold dark:text-white text-gray-900 mb-2">Intelligence Agent Online</h2>
                             <p className="text-sm mb-6">I am ready to analyze market trends, review counterparty risk, or draft smart contracts.</p>
                             <div className="flex justify-center gap-4">
                                 <button onClick={() => setActiveView('Opportunities')} className="bg-[#d8b65c] hover:bg-[#c9a34a] text-black font-bold px-4 py-2 rounded-lg text-sm transition-colors">Help me draft an RFQ</button>
-                                <button onClick={() => setActiveView('Verification')} className="bg-gray-800 hover:bg-gray-700 text-white border border-gray-600 font-bold px-4 py-2 rounded-lg text-sm transition-colors">Review my Verification</button>
+                                <button onClick={() => setActiveView('Verification')} className="dark:bg-gray-800 bg-gray-100 hover:dark:bg-gray-700 bg-gray-200 dark:text-white text-gray-900 border border-gray-600 font-bold px-4 py-2 rounded-lg text-sm transition-colors">Review my Verification</button>
                             </div>
                         </div>
                     </main>
                 ) : (
-                    <main className="flex-1 p-6 bg-[#070b10] flex items-center justify-center">
+                    <main className="flex-1 p-6 dark:bg-[#070b10] bg-gray-50 flex items-center justify-center">
                         <div className="text-center text-gray-500">
                             <ShieldCheck size={48} className="mx-auto mb-4 opacity-30" />
-                            <h2 className="text-xl font-bold text-gray-400 mb-2">{activeView}</h2>
+                            <h2 className="text-xl font-bold dark:text-gray-400 text-gray-600 mb-2">{activeView}</h2>
                             <p>This module is initialized and ready for data.</p>
                         </div>
                     </main>
@@ -242,7 +244,7 @@ export default function Dashboard() {
 
 function NavItem({icon, label, active=false, onClick}: any) {
     return (
-        <a href="#" onClick={(e) => { e.preventDefault(); if(onClick) onClick(); }} className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${active ? 'bg-[#d8b65c]/10 text-[#d8b65c] font-medium' : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800'}`}>
+        <a href="#" onClick={(e) => { e.preventDefault(); if(onClick) onClick(); }} className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${active ? 'bg-[#d8b65c]/10 text-[#d8b65c] font-medium' : 'dark:text-gray-400 text-gray-600 hover:text-gray-200 hover:dark:bg-gray-800 bg-gray-100'}`}>
             {icon}
             {label}
         </a>
@@ -258,12 +260,12 @@ function KpiCard({title, value, trend, icon, color}: any) {
         cyan: 'text-cyan-500 bg-cyan-500/10 border-cyan-500/20',
     };
     return (
-        <div className="bg-[#101922] border border-gray-800 p-4 rounded-xl flex flex-col">
+        <div className="dark:bg-[#101922] bg-white border dark:border-gray-800 border-gray-200 p-4 rounded-xl flex flex-col">
             <div className="flex justify-between items-start mb-2">
-                <span className="text-xs text-gray-400 font-medium">{title}</span>
+                <span className="text-xs dark:text-gray-400 text-gray-600 font-medium">{title}</span>
                 <div className={`p-1.5 rounded-lg border ${colorMap[color]}`}>{icon}</div>
             </div>
-            <div className="text-2xl font-bold text-white mb-1">{value}</div>
+            <div className="text-2xl font-bold dark:text-white text-gray-900 mb-1">{value}</div>
             <div className="text-[10px] text-gray-500 flex items-center gap-1">{trend}</div>
         </div>
     )

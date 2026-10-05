@@ -36,11 +36,11 @@ export default function AdminLogin() {
         }
     };
 
-    if (authLoading) return <div className="min-h-screen bg-[#070b10] flex items-center justify-center text-white">Loading...</div>;
+    if (authLoading) return <div className="min-h-screen dark:bg-[#070b10] bg-gray-50 flex items-center justify-center dark:text-white text-gray-900">Loading...</div>;
 
     return (
-        <div className="flex min-h-screen bg-[#070b10] text-gray-200 font-sans items-center justify-center p-6">
-            <div className="w-full max-w-md bg-[#101922] p-8 rounded-2xl border border-gray-800 shadow-2xl relative overflow-hidden">
+        <div className="flex min-h-screen dark:bg-[#070b10] bg-gray-50 text-gray-200 font-sans items-center justify-center p-6">
+            <div className="w-full max-w-md dark:bg-[#101922] bg-white p-8 rounded-2xl border dark:border-gray-800 border-gray-200 shadow-2xl relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-600 to-orange-500"></div>
                 
                 <div className="text-center mb-8">
@@ -48,7 +48,7 @@ export default function AdminLogin() {
                         <ShieldAlert size={28} className="text-red-500" />
                     </div>
                     <div className="text-red-500 text-[10px] font-bold tracking-widest uppercase mb-2">RESTRICTED AREA</div>
-                    <h2 className="text-2xl font-bold mb-1 text-white">Admin Operations</h2>
+                    <h2 className="text-2xl font-bold mb-1 dark:text-white text-gray-900">Admin Operations</h2>
                     <p className="text-gray-500 text-xs">Authorized personnel only. All access is logged.</p>
                 </div>
 
@@ -61,7 +61,7 @@ export default function AdminLogin() {
                         value={email}
                         onChange={(e)=>setEmail(e.target.value)}
                         placeholder="Admin Email" 
-                        className="w-full bg-[#0c131b] border border-gray-700 rounded-lg py-3 px-4 text-sm focus:outline-none focus:border-red-500 transition-all text-white placeholder-gray-600" 
+                        className="w-full dark:bg-[#0c131b] bg-white border dark:border-gray-700 border-gray-300 rounded-lg py-3 px-4 text-sm focus:outline-none focus:border-red-500 transition-all dark:text-white text-gray-900 placeholder-gray-600" 
                     />
                     <input 
                         type="password" 
@@ -69,16 +69,16 @@ export default function AdminLogin() {
                         value={password}
                         onChange={(e)=>setPassword(e.target.value)}
                         placeholder="Password" 
-                        className="w-full bg-[#0c131b] border border-gray-700 rounded-lg py-3 px-4 text-sm focus:outline-none focus:border-red-500 transition-all text-white placeholder-gray-600" 
+                        className="w-full dark:bg-[#0c131b] bg-white border dark:border-gray-700 border-gray-300 rounded-lg py-3 px-4 text-sm focus:outline-none focus:border-red-500 transition-all dark:text-white text-gray-900 placeholder-gray-600" 
                     />
                     
-                    <button disabled={loading} type="submit" className="w-full mt-4 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold py-3 rounded-lg transition-colors flex justify-center items-center gap-2">
+                    <button disabled={loading} type="submit" className="w-full mt-4 bg-red-600 hover:bg-red-700 disabled:opacity-50 dark:text-white text-gray-900 font-bold py-3 rounded-lg transition-colors flex justify-center items-center gap-2">
                         <Lock size={16} /> Secure Sign In <ArrowRight size={16} />
                     </button>
                 </form>
                 
                 <div className="mt-8 text-center">
-                    <button onClick={() => navigate('/')} className="text-gray-600 hover:text-gray-400 text-xs font-medium">Return to public portal</button>
+                    <button onClick={() => navigate('/')} className="text-gray-600 hover:dark:text-gray-400 text-gray-600 text-xs font-medium">Return to public portal</button>
                 </div>
             </div>
         </div>

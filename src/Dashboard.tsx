@@ -21,9 +21,7 @@ export default function Dashboard() {
             {/* SIDEBAR (Mobile Drawer & Desktop Fixed) */}
             <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#101922] border-r border-gray-800 flex flex-col transform transition-transform duration-300 md:translate-x-0 md:relative ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 <div className="p-4 flex items-center gap-2 border-b border-gray-800 h-16 flex-shrink-0">
-                    <div className="w-8 h-8 border border-[#c9a34a] rounded flex items-center justify-center bg-black">
-                        <span className="text-[#e2bc5a] font-bold">T</span>
-                    </div>
+                    <img src="/logo.png" alt="Tradevance Logo" className="w-10 h-10 object-contain" />
                     <div className="flex flex-col flex-1">
                         <span className="font-bold text-sm tracking-wide text-white">TRADEVANCE</span>
                         <span className="text-[8px] text-[#75818d] tracking-widest uppercase">AI Global Trade Network</span>

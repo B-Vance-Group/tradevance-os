@@ -116,9 +116,7 @@ export default function LandingPage() {
 
                 <header className="flex justify-between items-center z-10">
                     <div className="flex items-center gap-3 cursor-pointer" onClick={() => window.scrollTo(0,0)}>
-                        <div className="w-10 h-10 border border-[#c9a34a] rounded-xl flex items-center justify-center bg-black">
-                            <span className="text-[#e2bc5a] font-bold text-xl">T</span>
-                        </div>
+                        <img src="/logo.png" alt="Tradevance Logo" className="w-12 h-12 object-contain" />
                         <div className="flex flex-col">
                             <span className="font-bold text-lg leading-tight tracking-wide">TRADEVANCE</span>
                             <span className="text-[10px] text-[#75818d] tracking-widest uppercase hidden sm:block">AI Global Trade Network</span>

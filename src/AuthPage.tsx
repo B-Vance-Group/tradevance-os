@@ -105,8 +105,8 @@ export default function AuthPage() {
         <div className="flex min-h-screen bg-white text-gray-900 font-sans items-center justify-center p-6">
             <div className="w-full max-w-md bg-white">
                 <div className="text-center mb-8">
-                    <button onClick={() => navigate('/')} className="w-14 h-14 mx-auto border-2 border-[#d8b65c] rounded-2xl flex items-center justify-center bg-white shadow-sm mb-6 hover:bg-gray-50 transition-colors">
-                        <span className="text-[#d8b65c] font-bold text-2xl">T</span>
+                    <button onClick={() => navigate('/')} className="w-16 h-16 mx-auto flex items-center justify-center mb-6 hover:opacity-80 transition-opacity">
+                        <img src="/logo.png" alt="Tradevance Logo" className="w-full h-full object-contain drop-shadow-md" />
                     </button>
                     <div className="text-[#d8b65c] text-[10px] font-bold tracking-widest uppercase mb-3">WELCOME TO TRADEVANCE</div>
                     <h2 className="text-3xl font-extrabold mb-2 text-gray-900">{isSignUp ? 'Create an account' : 'Welcome to Tradevance'}</h2>

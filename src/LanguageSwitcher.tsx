@@ -26,8 +26,13 @@ export default function LanguageSwitcher() {
     { code: 'en', name: 'English (US)' },
     { code: 'id', name: 'Bahasa Indonesia' },
     { code: 'zh', name: '中文 (Simplified)' },
+    { code: 'es', name: 'Español' },
+    { code: 'fr', name: 'Français' },
+    { code: 'ar', name: 'العربية' },
     { code: 'ja', name: '日本語' },
-    { code: 'ar', name: 'العربية' }
+    { code: 'ko', name: '한국어' },
+    { code: 'pt', name: 'Português' },
+    { code: 'ru', name: 'Русский' }
   ];
 
   return (

@@ -244,10 +244,13 @@ export default function Dashboard() {
                     </main>
                 ) : (
                     <main className="flex-1 p-6 dark:bg-[#070b10] bg-gray-50 flex items-center justify-center">
-                        <div className="text-center text-gray-500">
-                            <ShieldCheck size={48} className="mx-auto mb-4 opacity-30" />
-                            <h2 className="text-xl font-bold dark:text-gray-400 text-gray-600 mb-2">{activeView}</h2>
-                            <p>This module is initialized and ready for data.</p>
+                        <div className="text-center dark:text-gray-400 text-gray-600 max-w-md border dark:border-gray-800 border-gray-200 dark:bg-[#101922] bg-white p-8 rounded-2xl shadow-xl">
+                            <div className="w-16 h-16 dark:bg-gray-800 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <ShieldCheck size={32} className="text-[#d8b65c]" />
+                            </div>
+                            <h2 className="text-xl font-bold dark:text-white text-gray-900 mb-2">{activeView} Module</h2>
+                            <p className="text-sm dark:text-gray-400 text-gray-500 mb-6">This enterprise module is currently locked and will be deployed in the upcoming rollout phases.</p>
+                            <div className="inline-block bg-[#d8b65c]/10 text-[#d8b65c] text-xs font-bold px-3 py-1 rounded-full border border-[#d8b65c]/20">STATUS: IN DEVELOPMENT</div>
                         </div>
                     </main>
                 )}

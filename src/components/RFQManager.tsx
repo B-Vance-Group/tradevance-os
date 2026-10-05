@@ -70,7 +70,7 @@ export default function RFQManager() {
 
   const handleCreateRFQ = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (verificationStatus === 'Unverified') {
+    if (verificationStatus !== 'Verified' && verificationStatus !== 'Enterprise Verified') {
       alert("You must be at least Tier 1 (Registry Verified) to create an RFQ.");
       return;
     }
@@ -92,7 +92,7 @@ export default function RFQManager() {
   };
 
   const openQuoteModal = (rfq: any) => {
-    if (verificationStatus === 'Unverified') {
+    if (verificationStatus !== 'Verified' && verificationStatus !== 'Enterprise Verified') {
         alert("You must be at least Tier 1 Verified to submit quotes.");
         return;
     }

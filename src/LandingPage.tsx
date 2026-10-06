@@ -127,25 +127,25 @@ export default function LandingPage() {
                 </div>
 
                 <header className="flex justify-between items-center z-10">
-                    <div className="flex items-center gap-3 cursor-pointer" onClick={() => window.scrollTo(0,0)}>
-                        <img src="/logo.png" alt="Tradevance Logo" className="w-16 h-16 object-contain" />
+                    <div className="flex items-center gap-2 sm:gap-3 cursor-pointer shrink-0" onClick={() => window.scrollTo(0,0)}>
+                        <img src="/logo.png" alt="Tradevance Logo" className="w-10 h-10 md:w-16 md:h-16 object-contain" />
                         <div className="flex flex-col">
-                            <span className="font-bold text-lg leading-tight tracking-wide">TRADEVANCE</span>
+                            <span className="font-bold text-base md:text-lg leading-tight tracking-wide">TRADEVANCE</span>
                             <span className="text-[10px] dark:text-[#75818d] text-gray-500 tracking-widest uppercase hidden sm:block">AI Global Trade Network</span>
                         </div>
                     </div>
-                    <div className="flex items-center gap-8">
+                    <div className="flex items-center gap-2 sm:gap-4 md:gap-8 shrink-0">
                         <nav className="hidden md:flex gap-8 text-sm font-medium dark:text-gray-300 text-gray-700">
                             <button onClick={() => openExplorer('overview')} className="dark:hover:text-white hover:text-gray-900 flex items-center gap-1">Solutions <ChevronDown size={14}/></button>
                             <button onClick={() => openExplorer('intelligence')} className="dark:hover:text-white hover:text-gray-900">Intelligence</button>
                             <button onClick={() => openExplorer('resources')} className="dark:hover:text-white hover:text-gray-900">Resources</button>
                             <button onClick={() => openExplorer('overview')} className="dark:hover:text-white hover:text-gray-900 flex items-center gap-1">Company <ChevronDown size={14}/></button>
                         </nav>
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-2 sm:gap-4">
                             <ThemeSwitcher />
                             <LanguageSwitcher />
-                            <button onClick={() => navigate('/login')} className="text-sm font-bold dark:hover:text-gray-300 hover:text-gray-700">Sign In</button>
-                            <button onClick={() => navigate('/login')} className="bg-[#d8b65c] hover:bg-[#c9a34a] text-black font-bold px-5 py-2.5 rounded-lg text-sm transition-colors shadow-lg shadow-[#d8b65c]/20 flex items-center gap-2">
+                            <button onClick={() => navigate('/login')} className="text-xs sm:text-sm font-bold dark:hover:text-gray-300 hover:text-gray-700 whitespace-nowrap">Sign In</button>
+                            <button onClick={() => navigate('/login')} className="hidden md:flex bg-[#d8b65c] hover:bg-[#c9a34a] text-black font-bold px-5 py-2.5 rounded-lg text-sm transition-colors shadow-lg shadow-[#d8b65c]/20 items-center gap-2">
                                 <Lock size={14} /> Create Account
                             </button>
                         </div>
@@ -192,28 +192,28 @@ export default function LandingPage() {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 dark:bg-[#101922] bg-white/50 border dark:border-gray-800 border-gray-200 rounded-2xl p-6 backdrop-blur-md">
                                 <div className="flex flex-col gap-3 items-start">
-                                    <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400 mb-2 border border-blue-500/20"><Network size={20}/></div>
-                                    <h3 className="font-bold text-sm text-gray-200">Global Network</h3>
-                                    <p className="text-[11px] text-gray-500 leading-relaxed mb-2 text-left">Discover verified buyers and trusted suppliers across the world.</p>
-                                    <button onClick={() => openExplorer('buyers')} className="text-blue-400 text-xs font-bold flex items-center gap-1 hover:text-blue-300 mt-auto">Explore network <ArrowRight size={12}/></button>
+                                    <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-500 mb-2 border border-blue-500/20"><Network size={20}/></div>
+                                    <h3 className="font-bold text-sm dark:text-gray-200 text-gray-900">Global Network</h3>
+                                    <p className="text-[11px] dark:text-gray-400 text-gray-600 leading-relaxed mb-2 text-left">Discover verified buyers and trusted suppliers across the world.</p>
+                                    <button onClick={() => openExplorer('buyers')} className="dark:text-blue-400 text-blue-600 text-xs font-bold flex items-center gap-1 hover:opacity-80 mt-auto">Explore network <ArrowRight size={12}/></button>
                                 </div>
                                 <div className="flex flex-col gap-3 items-start">
-                                    <div className="w-10 h-10 rounded-lg bg-cyan-500/10 flex items-center justify-center text-cyan-400 mb-2 border border-cyan-500/20"><Activity size={20}/></div>
-                                    <h3 className="font-bold text-sm text-gray-200">AI Intelligence</h3>
-                                    <p className="text-[11px] text-gray-500 leading-relaxed mb-2 text-left">Real-time market signals, demand insights and risk scoring.</p>
-                                    <button onClick={() => openExplorer('intelligence')} className="text-cyan-400 text-xs font-bold flex items-center gap-1 hover:text-cyan-300 mt-auto">View intelligence <ArrowRight size={12}/></button>
+                                    <div className="w-10 h-10 rounded-lg bg-cyan-500/10 flex items-center justify-center text-cyan-500 mb-2 border border-cyan-500/20"><Activity size={20}/></div>
+                                    <h3 className="font-bold text-sm dark:text-gray-200 text-gray-900">AI Intelligence</h3>
+                                    <p className="text-[11px] dark:text-gray-400 text-gray-600 leading-relaxed mb-2 text-left">Real-time market signals, demand insights and risk scoring.</p>
+                                    <button onClick={() => openExplorer('intelligence')} className="dark:text-cyan-400 text-cyan-600 text-xs font-bold flex items-center gap-1 hover:opacity-80 mt-auto">View intelligence <ArrowRight size={12}/></button>
                                 </div>
                                 <div className="flex flex-col gap-3 items-start">
-                                    <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center text-green-400 mb-2 border border-green-500/20"><ShieldCheck size={20}/></div>
-                                    <h3 className="font-bold text-sm text-gray-200">Trust & Verification</h3>
-                                    <p className="text-[11px] text-gray-500 leading-relaxed mb-2 text-left">Verified entities, compliance checks and secure introductions.</p>
-                                    <button onClick={() => openExplorer('trust')} className="text-green-400 text-xs font-bold flex items-center gap-1 hover:text-green-300 mt-auto">Learn more <ArrowRight size={12}/></button>
+                                    <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center text-green-500 mb-2 border border-green-500/20"><ShieldCheck size={20}/></div>
+                                    <h3 className="font-bold text-sm dark:text-gray-200 text-gray-900">Trust & Verification</h3>
+                                    <p className="text-[11px] dark:text-gray-400 text-gray-600 leading-relaxed mb-2 text-left">Verified entities, compliance checks and secure introductions.</p>
+                                    <button onClick={() => openExplorer('trust')} className="dark:text-green-400 text-green-600 text-xs font-bold flex items-center gap-1 hover:opacity-80 mt-auto">Learn more <ArrowRight size={12}/></button>
                                 </div>
                                 <div className="flex flex-col gap-3 items-start">
-                                    <div className="w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center text-orange-400 mb-2 border border-orange-500/20"><Package size={20}/></div>
-                                    <h3 className="font-bold text-sm text-gray-200">End-to-End Trade</h3>
-                                    <p className="text-[11px] text-gray-500 leading-relaxed mb-2 text-left">From RFQ to settlement, manage every step in one secure platform.</p>
-                                    <button onClick={() => openExplorer('workflow')} className="text-orange-400 text-xs font-bold flex items-center gap-1 hover:text-orange-300 mt-auto">See how it works <ArrowRight size={12}/></button>
+                                    <div className="w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center text-orange-500 mb-2 border border-orange-500/20"><Package size={20}/></div>
+                                    <h3 className="font-bold text-sm dark:text-gray-200 text-gray-900">End-to-End Trade</h3>
+                                    <p className="text-[11px] dark:text-gray-400 text-gray-600 leading-relaxed mb-2 text-left">From RFQ to settlement, manage every step in one secure platform.</p>
+                                    <button onClick={() => openExplorer('workflow')} className="dark:text-orange-400 text-orange-600 text-xs font-bold flex items-center gap-1 hover:opacity-80 mt-auto">See how it works <ArrowRight size={12}/></button>
                                 </div>
                             </div>
                         </div>

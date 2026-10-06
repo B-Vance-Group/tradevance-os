@@ -127,11 +127,11 @@ export default function LandingPage() {
                 </div>
 
                 <header className="flex justify-between items-center z-10">
-                    <div className="flex items-center gap-2 sm:gap-3 cursor-pointer shrink-0" onClick={() => window.scrollTo(0,0)}>
-                        <img src="/logo.png" alt="Tradevance Logo" className="w-10 h-10 md:w-16 md:h-16 object-contain" />
+                    <div className="flex items-center gap-2 sm:gap-4 cursor-pointer shrink-0" onClick={() => window.scrollTo(0,0)}>
+                        <img src="/logo.png" alt="Tradevance Logo" className="w-14 h-14 md:w-24 md:h-24 object-contain drop-shadow-md" />
                         <div className="flex flex-col">
-                            <span className="font-bold text-base md:text-lg leading-tight tracking-wide">TRADEVANCE</span>
-                            <span className="text-[10px] dark:text-[#75818d] text-gray-500 tracking-widest uppercase hidden sm:block">AI Global Trade Network</span>
+                            <span className="font-extrabold text-lg md:text-2xl leading-tight tracking-wide">TRADEVANCE</span>
+                            <span className="text-[9px] md:text-xs dark:text-[#75818d] text-gray-500 tracking-widest uppercase hidden sm:block">AI Global Trade Network</span>
                         </div>
                     </div>
                     <div className="flex items-center gap-2 sm:gap-4 md:gap-8 shrink-0">

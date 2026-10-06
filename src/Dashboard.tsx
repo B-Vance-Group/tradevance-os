@@ -20,12 +20,12 @@ export default function Dashboard() {
         <div className="flex min-h-screen dark:bg-[#070b10] bg-gray-50 dark:text-[#eef2f6] text-gray-900 font-sans">
             
             {/* SIDEBAR (Mobile Drawer & Desktop Fixed) */}
-            <div className={`fixed inset-y-0 left-0 z-50 w-64 dark:bg-[#101922] bg-white border-r dark:border-gray-800 border-gray-200 flex flex-col transform transition-transform duration-300 md:translate-x-0 md:relative ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-                <div className="p-4 flex items-center gap-2 border-b dark:border-gray-800 border-gray-200 h-16 flex-shrink-0">
-                    <img src="/logo.png" alt="Tradevance Logo" className="w-14 h-14 object-contain" />
+            <div className={`fixed inset-y-0 left-0 z-50 w-72 dark:bg-[#101922] bg-white border-r dark:border-gray-800 border-gray-200 flex flex-col transform transition-transform duration-300 md:translate-x-0 md:relative ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+                <div className="p-4 flex items-center gap-3 border-b dark:border-gray-800 border-gray-200 min-h-[96px] flex-shrink-0">
+                    <img src="/logo.png" alt="Tradevance Logo" className="w-20 h-20 object-contain drop-shadow-md" />
                     <div className="flex flex-col flex-1">
-                        <span className="font-bold text-sm tracking-wide dark:text-white text-gray-900">TRADEVANCE</span>
-                        <span className="text-[8px] dark:text-[#75818d] text-gray-500 tracking-widest uppercase">AI Global Trade Network</span>
+                        <span className="font-extrabold text-base tracking-wide dark:text-white text-gray-900">TRADEVANCE</span>
+                        <span className="text-[9px] dark:text-[#75818d] text-gray-500 tracking-widest uppercase">AI Global Trade Network</span>
                     </div>
                     <button onClick={() => setMobileMenuOpen(false)} className="md:hidden dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900"><X size={20}/></button>
                 </div>

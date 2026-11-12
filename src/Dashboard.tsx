@@ -32,22 +32,18 @@ export default function Dashboard() {
 
                 <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-6">
                     <div>
+                        <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 px-3">Core</div>
                         <div className="space-y-0.5">
                             <NavItem icon={<LayoutDashboard size={16}/>} label="Command Center" active={activeView === "Command Center"} onClick={() => { setActiveView("Command Center"); setMobileMenuOpen(false); }} />
-                            <NavItem icon={<Briefcase size={16}/>} label="My Workspace" active={activeView === "My Workspace"} onClick={() => { setActiveView("My Workspace"); setMobileMenuOpen(false); }} />
+                            <NavItem icon={<FileText size={16}/>} label="RFQ & Quotes" active={activeView === "Opportunities"} onClick={() => { setActiveView("Opportunities"); setMobileMenuOpen(false); }} />
+                            <NavItem icon={<Briefcase size={16}/>} label="Trade Room" active={activeView === "Contracts"} onClick={() => { setActiveView("Contracts"); setMobileMenuOpen(false); }} />
                         </div>
                     </div>
 
                     <div>
-                        <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 px-3">Trade Ecosystem</div>
+                        <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 px-3">Network</div>
                         <div className="space-y-0.5">
-                            <NavItem icon={<ShieldCheck size={16}/>} label="Verification" active={activeView === "Verification"} onClick={() => { setActiveView("Verification"); setMobileMenuOpen(false); }} />
-                            <NavItem icon={<Users size={16}/>} label="Buyers" active={activeView === "Buyers"} onClick={() => { setActiveView("Buyers"); setMobileMenuOpen(false); }} />
-                            <NavItem icon={<Building2 size={16}/>} label="Suppliers" active={activeView === "Suppliers"} onClick={() => { setActiveView("Suppliers"); setMobileMenuOpen(false); }} />
-                            <NavItem icon={<Package size={16}/>} label="Products" active={activeView === "Products"} onClick={() => { setActiveView("Products"); setMobileMenuOpen(false); }} />
-                            <NavItem icon={<Briefcase size={16}/>} label="Trade Network" active={activeView === "Trade Network"} onClick={() => { setActiveView("Trade Network"); setMobileMenuOpen(false); }} />
-                            <NavItem icon={<FileText size={16}/>} label="Opportunities" active={activeView === "Opportunities"} onClick={() => { setActiveView("Opportunities"); setMobileMenuOpen(false); }} />
-                            <NavItem icon={<FileText size={16}/>} label="Contracts" active={activeView === "Contracts"} onClick={() => { setActiveView("Contracts"); setMobileMenuOpen(false); }} />
+                            <NavItem icon={<ShieldCheck size={16}/>} label="Profile & Verification" active={activeView === "Verification"} onClick={() => { setActiveView("Verification"); setMobileMenuOpen(false); }} />
                         </div>
                     </div>
 

@@ -5,6 +5,7 @@ import Dashboard from './Dashboard';
 import AuthPage from './AuthPage';
 import AdminLogin from './AdminLogin';
 import AdminDashboard from './AdminDashboard';
+import MarketingPage from './MarketingPage';
 import { AuthProvider, useAuth } from './AuthContext';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -19,6 +20,10 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/solutions/:pageId" element={<MarketingPage />} />
+          <Route path="/company/:pageId" element={<MarketingPage />} />
+          <Route path="/intelligence" element={<MarketingPage />} />
+          <Route path="/resources" element={<MarketingPage />} />
           <Route path="/login" element={<AuthPage />} />
           <Route path="/admin" element={<AdminLogin />} />
           <Route path="/admin/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />

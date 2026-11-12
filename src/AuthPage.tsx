@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Lock, Mail, LockKeyhole } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { ArrowRight, Lock, Mail, LockKeyhole, Eye, EyeOff } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { auth, db } from './firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
@@ -8,11 +8,14 @@ import { useAuth } from './AuthContext';
 
 export default function AuthPage() {
     const navigate = useNavigate();
+    const location = useLocation();
     const { currentUser } = useAuth();
     const [role, setRole] = useState('Buyer');
     const [isSignUp, setIsSignUp] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [companyName, setCompanyName] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
@@ -23,6 +26,13 @@ export default function AuthPage() {
         }
     }, [currentUser, navigate]);
 
+    useEffect(() => {
+        const params = new URLSearchParams(location.search);
+        if (params.get('mode') === 'signup') {
+            setIsSignUp(true);
+        }
+    }, [location.search]);
+
     const handleAuth = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
@@ -31,6 +41,9 @@ export default function AuthPage() {
             if (isSignUp) {
                 if (!companyName.trim()) {
                     throw new Error("Company Name is required.");
+                }
+                if (password !== confirmPassword) {
+                    throw new Error("Passwords do not match.");
                 }
                 const userCred = await createUserWithEmailAndPassword(auth, email, password);
                 
@@ -158,14 +171,34 @@ export default function AuthPage() {
                     <div className="relative">
                         <LockKeyhole className="absolute left-4 top-1/2 -translate-y-1/2 dark:text-gray-400 text-gray-600" size={18} />
                         <input 
-                            type="password" 
+                            type={showPassword ? 'text' : 'password'}
                             required
                             value={password}
                             onChange={(e)=>setPassword(e.target.value)}
                             placeholder="Password" 
                             className="w-full bg-white border border-gray-200 rounded-xl py-3.5 pl-11 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-[#d8b65c]/50 focus:border-[#d8b65c] transition-all" 
                         />
+                        <button 
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                        >
+                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
                     </div>
+                    {isSignUp && (
+                        <div className="relative">
+                            <LockKeyhole className="absolute left-4 top-1/2 -translate-y-1/2 dark:text-gray-400 text-gray-600" size={18} />
+                            <input 
+                                type={showPassword ? 'text' : 'password'}
+                                required
+                                value={confirmPassword}
+                                onChange={(e)=>setConfirmPassword(e.target.value)}
+                                placeholder="Retype Password" 
+                                className="w-full bg-white border border-gray-200 rounded-xl py-3.5 pl-11 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-[#d8b65c]/50 focus:border-[#d8b65c] transition-all" 
+                            />
+                        </div>
+                    )}
                     
                     {!isSignUp && (
                         <div className="flex justify-between items-center text-xs font-medium my-1">

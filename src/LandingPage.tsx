@@ -147,7 +147,7 @@ export default function LandingPage() {
                         </div>
                         <div className="mt-auto flex flex-col gap-4">
                             <button onClick={() => navigate('/login')} className="w-full py-3 text-center border dark:border-gray-700 border-gray-300 rounded-lg font-bold">Sign In</button>
-                            <button onClick={() => navigate('/login')} className="w-full py-3 text-center bg-[#d8b65c] hover:bg-[#c9a34a] text-black rounded-lg font-bold flex items-center justify-center gap-2">
+                            <button onClick={() => navigate('/login?mode=signup')} className="w-full py-3 text-center bg-[#d8b65c] hover:bg-[#c9a34a] text-black rounded-lg font-bold flex items-center justify-center gap-2">
                                 <Lock size={16}/> Create Account
                             </button>
                         </div>
@@ -171,16 +171,44 @@ export default function LandingPage() {
                     </div>
                     <div className="flex items-center gap-3 sm:gap-4 md:gap-8 shrink-0">
                         <nav className="hidden md:flex gap-8 text-sm font-medium dark:text-gray-300 text-gray-700">
-                            <button onClick={() => openExplorer('overview')} className="dark:hover:text-white hover:text-gray-900 flex items-center gap-1">Solutions <ChevronDown size={14}/></button>
-                            <button onClick={() => openExplorer('intelligence')} className="dark:hover:text-white hover:text-gray-900">Intelligence</button>
-                            <button onClick={() => openExplorer('resources')} className="dark:hover:text-white hover:text-gray-900">Resources</button>
-                            <button onClick={() => openExplorer('overview')} className="dark:hover:text-white hover:text-gray-900 flex items-center gap-1">Company <ChevronDown size={14}/></button>
+                            
+                            {/* Solutions Dropdown */}
+                            <div className="relative group">
+                                <button className="dark:hover:text-white hover:text-gray-900 flex items-center gap-1 py-2 cursor-pointer">
+                                    Solutions <ChevronDown size={14} className="transition-transform group-hover:rotate-180" />
+                                </button>
+                                <div className="absolute top-full left-0 mt-2 w-48 bg-white dark:bg-[#101922] border border-gray-200 dark:border-gray-800 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                                    <div className="flex flex-col py-2">
+                                        <button onClick={() => navigate('/solutions/buyers')} className="px-4 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-gray-300 dark:hover:text-white">Buyers</button>
+                                        <button onClick={() => navigate('/solutions/sellers')} className="px-4 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-gray-300 dark:hover:text-white">Sellers</button>
+                                        <button onClick={() => navigate('/solutions/commodities')} className="px-4 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-gray-300 dark:hover:text-white">Commodities</button>
+                                        <button onClick={() => navigate('/solutions/rfq')} className="px-4 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-gray-300 dark:hover:text-white">RFQ & Tenders</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onClick={() => navigate('/intelligence')} className="dark:hover:text-white hover:text-gray-900 py-2">Intelligence</button>
+                            <button onClick={() => navigate('/resources')} className="dark:hover:text-white hover:text-gray-900 py-2">Resources</button>
+
+                            {/* Company Dropdown */}
+                            <div className="relative group">
+                                <button className="dark:hover:text-white hover:text-gray-900 flex items-center gap-1 py-2 cursor-pointer">
+                                    Company <ChevronDown size={14} className="transition-transform group-hover:rotate-180" />
+                                </button>
+                                <div className="absolute top-full left-0 mt-2 w-48 bg-white dark:bg-[#101922] border border-gray-200 dark:border-gray-800 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                                    <div className="flex flex-col py-2">
+                                        <button onClick={() => navigate('/company/trust')} className="px-4 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-gray-300 dark:hover:text-white">Trust & Verification</button>
+                                        <button onClick={() => navigate('/company/about')} className="px-4 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-gray-300 dark:hover:text-white">About Us</button>
+                                    </div>
+                                </div>
+                            </div>
+
                         </nav>
                         <div className="hidden md:flex items-center gap-4">
                             <ThemeSwitcher />
                             <LanguageSwitcher />
                             <button onClick={() => navigate('/login')} className="text-sm font-bold dark:hover:text-gray-300 hover:text-gray-700 whitespace-nowrap">Sign In</button>
-                            <button onClick={() => navigate('/login')} className="bg-[#d8b65c] hover:bg-[#c9a34a] text-black font-bold px-5 py-2.5 rounded-lg text-sm transition-colors shadow-lg shadow-[#d8b65c]/20 flex items-center gap-2">
+                            <button onClick={() => navigate('/login?mode=signup')} className="bg-[#d8b65c] hover:bg-[#c9a34a] text-black font-bold px-5 py-2.5 rounded-lg text-sm transition-colors shadow-lg shadow-[#d8b65c]/20 flex items-center gap-2">
                                 <Lock size={14} /> Create Account
                             </button>
                         </div>

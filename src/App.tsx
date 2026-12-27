@@ -25,6 +25,7 @@ function App() {
           <Route path="/intelligence" element={<MarketingPage />} />
           <Route path="/resources" element={<MarketingPage />} />
           <Route path="/login" element={<AuthPage />} />
+          <Route path="/signup" element={<AuthPage />} />
           <Route path="/admin" element={<AdminLogin />} />
           <Route path="/admin/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />

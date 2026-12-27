@@ -3,6 +3,7 @@ import { useAuth } from '../AuthContext';
 import { db } from '../firebase';
 import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, getDoc, updateDoc, increment } from 'firebase/firestore';
 import { Plus, Search, FileText, ArrowRight, ShieldCheck, User, X, Check, Clock, TrendingUp, ShieldAlert, Award } from 'lucide-react';
+import { isVerifiedTier } from '../data/tradevanceData';
 
 export default function RFQManager() {
   const { currentUser, userData } = useAuth();
@@ -70,7 +71,7 @@ export default function RFQManager() {
 
   const handleCreateRFQ = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (verificationStatus !== 'Verified' && verificationStatus !== 'Enterprise Verified') {
+    if (!isVerifiedTier(verificationStatus)) {
       alert("You must be at least Tier 1 (Registry Verified) to create an RFQ.");
       return;
     }

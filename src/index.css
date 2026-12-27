@@ -3,13 +3,111 @@
 @tailwind utilities;
 
 :root {
-  --tv-gold: #c9a34a;
+  --tv-bg: #f6f7f9;
+  --tv-surface: #ffffff;
+  --tv-surface-elevated: #fcfcfd;
+  --tv-border: rgba(15, 23, 42, 0.09);
+  --tv-text: #0b1220;
+  --tv-muted: #526074;
+  --tv-gold: #b89135;
+  --tv-gold-bright: #d8b65c;
+  --tv-emerald: #10b981;
+  --tv-amber: #f59e0b;
+  --tv-sky: #38bdf8;
+  --tv-rose: #f43f5e;
+}
+
+.dark {
+  --tv-bg: #05080f;
+  --tv-surface: #0a1220;
+  --tv-surface-elevated: #0f1a2d;
+  --tv-border: rgba(255, 255, 255, 0.08);
+  --tv-text: #eef2f6;
+  --tv-muted: #8b9bb4;
+  --tv-gold: #d8b65c;
+  --tv-gold-bright: #ecd084;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  background-color: var(--tv-bg);
+  color: var(--tv-text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
+h1, h2, h3, .font-display {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Luxury surface primitives */
+.tv-glass {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.dark .tv-glass {
+  background: rgba(10, 18, 32, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tv-card {
+  background: var(--tv-surface);
+  border: 1px solid var(--tv-border);
+  border-radius: 16px;
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tv-card-hover:hover {
+  border-color: rgba(216, 182, 92, 0.38);
+  transform: translateY(-2px);
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.55);
+}
+
+.tv-gold-btn {
+  background: linear-gradient(135deg, #e2c574 0%, #c9a34a 55%, #b38b30 100%);
+  color: #0b0f17;
+  font-weight: 700;
+  transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+  box-shadow: 0 10px 28px -12px rgba(216, 182, 92, 0.65);
+}
+
+.tv-gold-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 36px -12px rgba(216, 182, 92, 0.8);
+}
+
+.tv-gold-btn:active {
+  transform: translateY(0px);
+}
+
+.tv-subtle-glow {
+  background: radial-gradient(600px circle at 50% 0%, rgba(216, 182, 92, 0.14), transparent 70%);
+}
+
+/* Perspective helpers for 3D interactive cards */
+.tv-perspective {
+  perspective: 1400px;
+}
+
+.tv-tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Fine scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -18,12 +116,47 @@ body {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #374151;
-  border-radius: 20px;
+  background-color: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(216, 182, 92, 0.45);
 }
 
-/* Base custom map styles to simulate globe/map pattern */
-.bg-map-pattern {
-  background-image: radial-gradient(#202b36 1px, transparent 1px);
-  background-size: 20px 20px;
+/* Smooth page enter */
+.tv-enter {
+  animation: tvEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes tvEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Focus visibility for accessibility */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid rgba(216, 182, 92, 0.65);
+  outline-offset: 2px;
+}
+
+/* RTL adjustments */
+[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+/* Dark theme sheen for header/sections */
+.tv-hairline {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Ambient divider */
+.tv-divider-gold {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(216, 182, 92, 0.45) 50%, transparent 100%);
 }

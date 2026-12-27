@@ -1,79 +1,136 @@
-import React, { useState, useEffect } from 'react';
-import { ShieldAlert, LogOut, CheckCircle2, AlertCircle, FileText, Check, X, ShieldCheck } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  Activity, AlertCircle, Bot, Check, CheckCircle2, Database, FileText,
+  LogOut, ShieldAlert, ShieldCheck, X, ArrowLeft
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { db } from './firebase';
 import { collection, query, where, getDocs, updateDoc, doc } from 'firebase/firestore';
+import { INTEGRATION_PROVIDERS } from './data/tradevanceData';
+import ThemeSwitcher from './ThemeSwitcher';
 
 export default function AdminDashboard() {
-    const navigate = useNavigate();
-    const { currentUser, userData, loading, logout } = useAuth();
-    
-    useEffect(() => {
-        if (!loading) {
-            if (!currentUser) {
-                navigate('/admin');
-            } else if (userData?.role !== 'Operator') {
-                navigate('/dashboard');
-            }
-        }
-    }, [currentUser, userData, loading, navigate]);
+  const navigate = useNavigate();
+  const { currentUser, userData, loading, logout } = useAuth();
+  const [tab, setTab] = useState<'kyc' | 'rfqs' | 'ai' | 'providers'>('kyc');
 
-    const handleLogout = async () => {
-        await logout();
-        navigate('/admin');
-    };
-
-    if (loading || !userData || userData.role !== 'Operator') {
-        return <div className="min-h-screen dark:bg-[#070b10] bg-gray-50 dark:text-white text-gray-900 flex items-center justify-center">Loading Admin Environment...</div>;
+  useEffect(() => {
+    if (!loading) {
+      if (!currentUser) navigate('/admin');
+      else if (userData?.role !== 'Operator') navigate('/dashboard');
     }
+  }, [currentUser, userData, loading, navigate]);
 
+  if (loading || !userData || userData.role !== 'Operator') {
     return (
-        <div className="flex min-h-screen dark:bg-[#070b10] bg-gray-50 dark:text-white text-gray-900 font-sans">
-            {/* Sidebar */}
-            <div className="w-64 dark:bg-[#0c131b] bg-white border-r dark:border-gray-800 border-gray-200 flex flex-col hidden md:flex">
-                <div className="h-16 flex items-center px-6 border-b dark:border-gray-800 border-gray-200">
-                    <span className="text-red-500 font-bold text-lg flex items-center gap-2"><ShieldAlert size={20}/> ADMIN OS</span>
-                </div>
-                <div className="p-4 flex-1">
-                    <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-3 px-3">Operations</div>
-                    <nav className="space-y-1">
-                        <a href="#" className="flex items-center gap-3 px-3 py-2 bg-red-500/10 text-red-500 rounded-lg text-sm font-bold border border-red-500/20">
-                            <ShieldCheck size={16}/> KYC Approvals
-                        </a>
-                        <a href="#" className="flex items-center gap-3 px-3 py-2 dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900 dark:hover:bg-gray-800 hover:bg-gray-100 rounded-lg text-sm font-medium transition-colors">
-                            <FileText size={16}/> RFQ Monitoring
-                        </a>
-                    </nav>
-                </div>
-                <div className="p-4 border-t dark:border-gray-800 border-gray-200">
-                    <div className="flex items-center gap-3 mb-4 px-2">
-                        <div className="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center font-bold text-xs">OP</div>
-                        <div>
-                            <div className="text-xs font-bold">{userData.name}</div>
-                            <div className="text-[10px] text-gray-500">System Operator</div>
-                        </div>
-                    </div>
-                    <button onClick={handleLogout} className="w-full flex items-center gap-2 justify-center py-2 dark:bg-gray-800 bg-gray-100 dark:hover:bg-gray-700 hover:bg-gray-200 dark:text-gray-300 text-gray-700 rounded-lg text-xs font-bold transition-colors">
-                        <LogOut size={14}/> Secure Sign Out
-                    </button>
-                </div>
-            </div>
-
-            {/* Main Content */}
-            <div className="flex-1 flex flex-col h-screen overflow-hidden">
-                <header className="h-16 dark:bg-[#0c131b] bg-white border-b dark:border-gray-800 border-gray-200 flex items-center px-6 justify-between md:justify-end">
-                    <div className="md:hidden font-bold text-red-500 flex items-center gap-2">
-                        <ShieldAlert size={18}/> ADMIN OS
-                    </div>
-                </header>
-                
-                <main className="flex-1 overflow-y-auto p-6 lg:p-8">
-                    <AdminKYCManager />
-                </main>
-            </div>
-        </div>
+      <div className="min-h-screen bg-[#05080f] text-white flex items-center justify-center font-mono text-xs">
+        Verifying Operator Authority…
+      </div>
     );
+  }
+
+  return (
+    <div className="flex min-h-screen bg-[#f6f7f9] dark:bg-[#05080f] text-slate-900 dark:text-white font-sans">
+      <aside className="w-64 bg-white dark:bg-[#080e19] border-r border-slate-200 dark:border-white/[0.08] hidden md:flex flex-col shrink-0">
+        <div className="h-16 px-5 flex items-center gap-2.5 border-b border-slate-200 dark:border-white/[0.08]">
+          <ShieldAlert className="text-gold-400" size={20} />
+          <div>
+            <div className="font-display font-bold text-sm leading-none">OPERATOR OS</div>
+            <div className="text-[9px] font-mono uppercase tracking-widest text-slate-400 mt-0.5">Control Plane</div>
+          </div>
+        </div>
+        <div className="p-3 flex-1 space-y-1">
+          {[
+            { id: 'kyc' as const, label: 'KYC / KYB Approvals', icon: ShieldCheck },
+            { id: 'rfqs' as const, label: 'Network RFQ Oversight', icon: FileText },
+            { id: 'ai' as const, label: 'AI Governance', icon: Bot },
+            { id: 'providers' as const, label: 'Provider Health', icon: Database },
+          ].map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setTab(item.id)}
+              className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition ${
+                tab === item.id
+                  ? 'bg-gold-400/15 text-gold-600 dark:text-gold-200 border border-gold-400/30'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.04]'
+              }`}
+            >
+              <item.icon size={15} /> {item.label}
+            </button>
+          ))}
+        </div>
+        <div className="p-4 border-t border-slate-200 dark:border-white/[0.08] space-y-2.5">
+          <div className="text-xs">
+            <div className="font-bold">{userData.name}</div>
+            <div className="text-[10px] font-mono text-gold-400">{userData.email}</div>
+          </div>
+          <button onClick={() => navigate('/dashboard')} className="w-full py-2 rounded-lg border border-slate-200 dark:border-white/10 text-xs font-semibold flex items-center justify-center gap-1.5 hover:border-gold-400/40">
+            <ArrowLeft size={13} /> User View
+          </button>
+          <button onClick={async () => { await logout(); navigate('/admin'); }} className="w-full py-2 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-500 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-rose-500/20">
+            <LogOut size={13} /> Sign Out
+          </button>
+        </div>
+      </aside>
+
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="h-16 tv-glass border-b border-slate-200 dark:border-white/[0.08] px-6 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs font-mono text-gold-500 uppercase tracking-wider">
+            <Activity size={14} /> Tradevance Internal Control Plane
+          </div>
+          <ThemeSwitcher />
+        </header>
+
+        <main className="flex-1 p-6 lg:p-8 overflow-y-auto max-w-6xl w-full mx-auto">
+          {tab === 'kyc' && <AdminKYCManager />}
+          {tab === 'rfqs' && <AdminRFQOversight />}
+          {tab === 'ai' && (
+            <div className="space-y-5 tv-enter">
+              <h1 className="font-display text-2xl font-bold">AI Agent Governance</h1>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[
+                  { name: 'Procurement Agent', mode: 'Prepare + Recommend', gate: 'Human Approval Required' },
+                  { name: 'Compliance / Sanctions Agent', mode: 'Queue Exceptions', gate: 'Risk Officer Review' },
+                  { name: 'Logistics / 3D Stowage Agent', mode: 'Calculate & Optimize', gate: 'Operator Booking Gate' },
+                  { name: 'Finance / Payment Agent', mode: 'Readiness Check', gate: 'Dual Sign-Off Gate' },
+                  { name: 'Negotiation Copilot', mode: 'Quote Normalization', gate: 'No Auto-Commit' },
+                  { name: 'Trade Memory Graph', mode: 'Consented Learn', gate: 'Audit Logged' },
+                ].map((a) => (
+                  <div key={a.name} className="tv-card p-5">
+                    <div className="text-sm font-bold">{a.name}</div>
+                    <div className="text-xs text-slate-500 mt-1">Mode: {a.mode}</div>
+                    <div className="mt-3 inline-block rounded-full bg-gold-400/15 text-gold-600 dark:text-gold-300 px-2.5 py-0.5 text-[10px] font-mono font-bold">
+                      {a.gate}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {tab === 'providers' && (
+            <div className="space-y-5 tv-enter">
+              <h1 className="font-display text-2xl font-bold">External Provider Health</h1>
+              <div className="grid sm:grid-cols-2 gap-4">
+                {INTEGRATION_PROVIDERS.map((p) => (
+                  <div key={p.id} className="tv-card p-5 flex items-start justify-between gap-4">
+                    <div>
+                      <div className="text-[10px] font-mono uppercase text-slate-400">{p.layer}</div>
+                      <div className="font-bold text-sm mt-0.5">{p.name}</div>
+                      <p className="text-xs text-slate-500 mt-1">{p.detail}</p>
+                    </div>
+                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-mono font-bold ${
+                      p.status === 'LIVE' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'
+                    }`}>{p.status}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  );
 }
 
 function AdminKYCManager() {
@@ -83,151 +140,120 @@ function AdminKYCManager() {
   const [reason, setReason] = useState('');
   const [processing, setProcessing] = useState(false);
 
-  useEffect(() => {
-    fetchPending();
-  }, []);
-
   const fetchPending = async () => {
     setLoading(true);
-    const orgsRef = collection(db, 'organizations');
-    // Fetch both Tier 1 and Tier 2 pending
-    const q1 = query(orgsRef, where('verificationStatus', '==', 'Tier 1 Pending'));
-    const q2 = query(orgsRef, where('verificationStatus', '==', 'Tier 2 Pending'));
-    // Legacy support
-    const q3 = query(orgsRef, where('verificationStatus', '==', 'Pending Verification'));
-    
-    const [snap1, snap2, snap3] = await Promise.all([getDocs(q1), getDocs(q2), getDocs(q3)]);
-    
-    const orgs = [
-      ...snap1.docs.map(doc => ({ id: doc.id, ...doc.data() })),
-      ...snap2.docs.map(doc => ({ id: doc.id, ...doc.data() })),
-      ...snap3.docs.map(doc => ({ id: doc.id, ...doc.data() }))
-    ];
-    
-    setPendingOrgs(orgs);
-    setLoading(false);
+    try {
+      const orgsRef = collection(db, 'organizations');
+      const [s1, s2, s3] = await Promise.all([
+        getDocs(query(orgsRef, where('verificationStatus', '==', 'Tier 1 Pending'))),
+        getDocs(query(orgsRef, where('verificationStatus', '==', 'Tier 2 Pending'))),
+        getDocs(query(orgsRef, where('verificationStatus', '==', 'Pending Verification'))),
+      ]);
+      setPendingOrgs([
+        ...s1.docs.map((d) => ({ id: d.id, ...d.data() })),
+        ...s2.docs.map((d) => ({ id: d.id, ...d.data() })),
+        ...s3.docs.map((d) => ({ id: d.id, ...d.data() })),
+      ]);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => { fetchPending(); }, []);
 
   const handleApprove = async (org: any) => {
     setProcessing(true);
     try {
-      const isTier2 = org.verificationStatus === 'Tier 2 Pending';
-      const newStatus = isTier2 ? 'Tier 2 Verified' : 'Tier 1 Verified';
-      
-      await updateDoc(doc(db, 'organizations', org.id), {
-        verificationStatus: newStatus,
-        rejectionReason: ''
-      });
+      const newStatus = org.verificationStatus === 'Tier 2 Pending' ? 'Tier 2 Verified' : 'Tier 1 Verified';
+      await updateDoc(doc(db, 'organizations', org.id), { verificationStatus: newStatus, rejectionReason: '' });
       await fetchPending();
-    } catch(e) {
-      console.error(e);
-      alert("Error approving.");
     } finally {
       setProcessing(false);
     }
   };
 
-  const handleReject = async (org: any) => {
-    if (!reason.trim()) {
-      alert("Please enter a rejection reason.");
-      return;
-    }
+  const handleReject = async (orgId: string) => {
+    if (!reason.trim()) return;
     setProcessing(true);
     try {
-      const isTier2 = org.verificationStatus === 'Tier 2 Pending';
-      const newStatus = isTier2 ? 'Tier 2 Rejected' : 'Tier 1 Rejected';
-
-      await updateDoc(doc(db, 'organizations', org.id), {
-        verificationStatus: newStatus,
-        rejectionReason: reason
-      });
+      await updateDoc(doc(db, 'organizations', orgId), { verificationStatus: 'Rejected', rejectionReason: reason });
       setRejectingId('');
       setReason('');
       await fetchPending();
-    } catch(e) {
-      console.error(e);
-      alert("Error rejecting.");
     } finally {
       setProcessing(false);
     }
   };
 
-  if (loading) return <div className="text-gray-500">Loading pending verifications...</div>;
-
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="flex justify-between items-end mb-8">
-        <div>
-          <h1 className="text-2xl font-bold dark:text-white text-gray-900 mb-2">KYC Approvals</h1>
-          <p className="text-sm dark:text-gray-400 text-gray-600">Review and approve business verification requests.</p>
-        </div>
-        <button onClick={fetchPending} className="dark:bg-gray-800 bg-gray-100 px-4 py-2 rounded-lg text-sm dark:text-white text-gray-900 dark:hover:bg-gray-700 hover:bg-gray-200 font-bold border dark:border-gray-700 border-gray-300">Refresh Data</button>
+    <div className="space-y-5 tv-enter">
+      <div>
+        <h1 className="font-display text-2xl font-bold">KYC / KYB Verification Queue</h1>
+        <p className="text-xs text-slate-500 mt-1">Review official entity evidence before promoting organization verification tiers.</p>
       </div>
-
-      {pendingOrgs.length === 0 ? (
-        <div className="text-center py-16 dark:bg-[#101922] bg-white border border-dashed dark:border-gray-800 border-gray-200 rounded-2xl">
-          <CheckCircle2 size={48} className="mx-auto text-gray-600 mb-4" />
-          <h3 className="text-lg dark:text-white text-gray-900 font-bold mb-1">All Clear!</h3>
-          <p className="text-gray-500 text-sm">No pending KYC verification requests at this time.</p>
+      {loading ? (
+        <div className="tv-card p-8 text-center text-xs text-slate-500">Loading verification queue…</div>
+      ) : pendingOrgs.length === 0 ? (
+        <div className="tv-card p-8 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
+          <CheckCircle2 size={28} className="text-emerald-500" />
+          <span>Queue clear — no pending verification submissions.</span>
         </div>
       ) : (
-        <div className="space-y-4">
-          {pendingOrgs.map(org => {
-            const isTier2 = org.verificationStatus === 'Tier 2 Pending';
-            return (
-            <div key={org.id} className="dark:bg-[#101922] bg-white border dark:border-gray-800 border-gray-200 p-6 rounded-xl flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
-              <div>
-                <h3 className="text-lg font-bold dark:text-white text-gray-900 flex items-center gap-3">
-                  {org.name} 
-                  <span className="bg-[#d8b65c]/10 text-[#d8b65c] text-[10px] px-2 py-0.5 rounded uppercase font-bold border border-[#d8b65c]/20">{org.type}</span>
-                  <span className="bg-blue-500/10 text-blue-400 text-[10px] px-2 py-0.5 rounded uppercase font-bold border border-blue-500/20">{org.verificationStatus}</span>
-                </h3>
-                <p className="text-sm text-gray-500 mt-1">Submitted: {new Date(org.submittedAt).toLocaleString()}</p>
-                
-                {org.documents && (
-                  <div className="flex flex-wrap gap-2 mt-4">
-                    {Object.entries(org.documents).map(([key, docInfo]: [string, any]) => (
-                      <a key={key} href={docInfo.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-xs bg-blue-500/10 hover:bg-blue-500/20 px-2.5 py-1 rounded-lg border border-blue-500/20 transition-colors font-medium">
-                        <FileText size={14} /> <span className="capitalize">{key}</span>
-                      </a>
-                    ))}
-                  </div>
-                )}
-                
-                {rejectingId === org.id && (
-                  <div className="mt-4 dark:bg-[#070b10] bg-gray-50 p-3 rounded-lg border border-red-500/30">
-                    <input 
-                      type="text" 
-                      placeholder="Rejection Reason..." 
-                      className="w-full bg-transparent text-sm dark:text-white text-gray-900 outline-none mb-3"
-                      value={reason}
-                      onChange={e => setReason(e.target.value)}
-                    />
-                    <div className="flex gap-2 justify-end">
-                      <button onClick={() => setRejectingId('')} className="px-3 py-1.5 text-xs dark:text-gray-400 text-gray-600 dark:hover:text-white hover:text-gray-900 font-medium">Cancel</button>
-                      <button onClick={() => handleReject(org)} disabled={processing} className="bg-red-500 hover:bg-red-600 dark:text-white text-gray-900 px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1 shadow-lg shadow-red-500/20">
-                        Submit Rejection <X size={14}/>
-                      </button>
-                    </div>
-                  </div>
-                )}
+        <div className="space-y-3">
+          {pendingOrgs.map((org) => (
+            <div key={org.id} className="tv-card p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="font-bold text-base">{org.name}</div>
+                  <div className="text-xs text-slate-500">{org.type} · {org.country || '—'} · <span className="font-mono text-gold-500">{org.verificationStatus}</span></div>
+                </div>
+                <div className="flex gap-2">
+                  <button disabled={processing} onClick={() => handleApprove(org)} className="rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-bold px-4 py-2 text-xs inline-flex items-center gap-1">
+                    <Check size={14} /> Approve
+                  </button>
+                  <button disabled={processing} onClick={() => setRejectingId(org.id)} className="rounded-xl border border-rose-500/35 text-rose-500 px-4 py-2 text-xs font-bold inline-flex items-center gap-1">
+                    <X size={14} /> Reject
+                  </button>
+                </div>
               </div>
-              
-              {rejectingId !== org.id && (
-                <div className="flex gap-2 w-full md:w-auto mt-4 md:mt-0">
-                  <button onClick={() => setRejectingId(org.id)} disabled={processing} className="flex-1 md:flex-none px-4 py-2 dark:bg-[#070b10] bg-gray-50 dark:text-gray-400 text-gray-600 hover:text-red-400 border dark:border-gray-800 border-gray-200 hover:border-red-500/50 rounded-lg text-sm font-bold transition-colors">
-                    Reject
-                  </button>
-                  <button onClick={() => handleApprove(org)} disabled={processing} className="flex-1 md:flex-none px-4 py-2 bg-[#d8b65c] text-black hover:bg-[#e0c274] rounded-lg text-sm font-bold transition-colors shadow-lg shadow-[#d8b65c]/20 flex items-center justify-center gap-2">
-                    <Check size={16}/> Approve {isTier2 ? 'Tier 2' : 'Tier 1'}
-                  </button>
+              {rejectingId === org.id && (
+                <div className="flex gap-2 pt-2 border-t border-slate-200 dark:border-white/10">
+                  <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Rejection reason..." className="flex-1 rounded-lg border border-slate-200 dark:border-white/10 bg-transparent px-3 py-1.5 text-xs" />
+                  <button onClick={() => handleReject(org.id)} className="rounded-lg bg-rose-500 text-white px-3 py-1.5 text-xs font-bold">Confirm Reject</button>
                 </div>
               )}
             </div>
-            );
-          })}
+          ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function AdminRFQOversight() {
+  const [rfqs, setRfqs] = useState<any[]>([]);
+  useEffect(() => {
+    getDocs(collection(db, 'rfqs')).then((snap) => setRfqs(snap.docs.map((d) => ({ id: d.id, ...d.data() }))));
+  }, []);
+  return (
+    <div className="space-y-5 tv-enter">
+      <h1 className="font-display text-2xl font-bold">Network RFQ Oversight</h1>
+      <div className="tv-card overflow-hidden">
+        {rfqs.length === 0 ? (
+          <div className="p-8 text-center text-xs text-slate-500 flex flex-col items-center gap-2"><AlertCircle size={22} /><span>No live RFQs in Firestore yet.</span></div>
+        ) : (
+          <table className="w-full text-xs text-left">
+            <thead className="bg-slate-50 dark:bg-white/[0.03] font-mono uppercase text-slate-500 border-b border-slate-200 dark:border-white/10">
+              <tr><th className="px-5 py-3">Commodity</th><th className="px-5 py-3">Buyer Org</th><th className="px-5 py-3">Qty</th><th className="px-5 py-3">Destination</th><th className="px-5 py-3">Status</th></tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
+              {rfqs.map((r) => (
+                <tr key={r.id}><td className="px-5 py-3 font-semibold">{r.commodity}</td><td className="px-5 py-3">{r.buyerCompany}</td><td className="px-5 py-3 font-mono">{r.quantity}</td><td className="px-5 py-3">{r.destination}</td><td className="px-5 py-3"><span className="rounded-full bg-emerald-500/15 text-emerald-500 px-2 py-0.5 font-mono text-[10px]">{r.status}</span></td></tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,61 +1,123 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Functions for role checking
+
     function isSignedIn() {
       return request.auth != null;
     }
+
+    function hasUserDoc() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
     function getUserData() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
+
     function isOperator() {
-      return isSignedIn() && getUserData().role == 'Operator';
+      return isSignedIn() && (
+        request.auth.token.operator == true ||
+        (hasUserDoc() && getUserData().role == 'Operator')
+      );
     }
+
     function isOwner(userId) {
-      return request.auth.uid == userId;
+      return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isValidPublicRole(role) {
+      return role in ['Buyer', 'Seller'];
+    }
+
+    function isOrgMember(orgId) {
+      return isSignedIn() && hasUserDoc() && getUserData().organizationId == orgId;
+    }
+
+    // Users: prevent self-escalation to Operator during signup or update.
     match /users/{userId} {
-      // Users can read and write their own doc.
-      // Operators can read all.
       allow read: if isOwner(userId) || isOperator();
-      // Allow creation during signup. Restrict mutating role to operator later, but initial creation is allowed.
-      allow create: if isOwner(userId); 
-      allow update: if isOwner(userId) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role'])) || isOperator();
+      allow create: if isOwner(userId)
+        && isValidPublicRole(request.resource.data.role)
+        && request.resource.data.keys().hasAll(['email', 'role', 'name', 'organizationId', 'createdAt'])
+        && request.resource.data.email is string
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 120;
+      allow update: if isOperator() || (
+        isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'organizationId', 'internalRole', 'verificationStatus'])
+      );
       allow delete: if isOperator();
     }
 
+    // Organizations: public-safe discovery fields only; verificationStatus changes restricted to Operators.
     match /organizations/{orgId} {
-      // Anyone can read organizations (public discovery)
       allow read: if true;
-      // Allow creation if signed in.
-      allow create: if isSignedIn();
-      // Only operators or members of the org can update.
-      allow update: if isSignedIn() && (isOperator() || getUserData().organizationId == orgId);
-    }
-
-    match /rfqs/{rfqId} {
-      // Anyone can read public-safe RFQ fields? No, the plan says RFQs are private except curated public-safe.
-      // Let's allow read if the user is verified, or is the owner, or is an operator.
-      // For now, allow authenticated users to read.
-      allow read: if isSignedIn();
-      // Only buyers can create RFQs
-      allow create: if isSignedIn() && (getUserData().role == 'Buyer' || getUserData().role == 'Operator');
-      allow update: if isSignedIn() && (isOperator() || resource.data.buyerId == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidPublicRole(request.resource.data.type)
+        && (!request.resource.data.keys().hasAny(['verificationStatus']) || request.resource.data.verificationStatus == 'Unverified');
+      allow update: if isOperator() || (
+        isOrgMember(orgId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verificationStatus', 'riskScore', 'sanctionsStatus'])
+        || (
+          isOrgMember(orgId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verificationStatus', 'verificationDocs', 'registryNumber', 'country', 'updatedAt'])
+          && request.resource.data.verificationStatus in ['Tier 1 Pending', 'Tier 2 Pending', 'Pending Verification']
+        )
+      );
       allow delete: if isOperator();
     }
 
-    match /quotes/{quoteId} {
-      // Sellers can read their own quotes. Buyers can read quotes submitted to their RFQs.
-      allow read: if isSignedIn() && (isOperator() || resource.data.sellerId == request.auth.uid || get(/databases/$(database)/documents/rfqs/$(resource.data.rfqId)).data.buyerId == request.auth.uid);
-      allow create: if isSignedIn() && (getUserData().role == 'Seller' || getUserData().role == 'Operator');
-      allow update: if isSignedIn() && (isOperator() || resource.data.sellerId == request.auth.uid);
+    // RFQs: Buyers manage their own; authenticated Sellers read Published RFQs; Operators oversee all.
+    match /rfqs/{rfqId} {
+      allow read: if isOperator()
+        || (isSignedIn() && resource.data.buyerId == request.auth.uid)
+        || (isSignedIn() && resource.data.status == 'Published');
+      allow create: if isSignedIn()
+        && hasUserDoc()
+        && (getUserData().role == 'Buyer' || isOperator())
+        && request.resource.data.buyerId == request.auth.uid;
+      allow update: if isOperator()
+        || (isSignedIn() && resource.data.buyerId == request.auth.uid);
+      allow delete: if isOperator();
     }
 
+    // Quotes: Sellers read/create/update their own; RFQ Buyer reads quotes submitted to their RFQ.
+    match /quotes/{quoteId} {
+      allow read: if isOperator()
+        || (isSignedIn() && resource.data.sellerId == request.auth.uid)
+        || (isSignedIn() && exists(/databases/$(database)/documents/rfqs/$(resource.data.rfqId))
+            && get(/databases/$(database)/documents/rfqs/$(resource.data.rfqId)).data.buyerId == request.auth.uid);
+      allow create: if isSignedIn()
+        && hasUserDoc()
+        && (getUserData().role == 'Seller' || isOperator())
+        && request.resource.data.sellerId == request.auth.uid;
+      allow update: if isOperator()
+        || (isSignedIn() && resource.data.sellerId == request.auth.uid);
+      allow delete: if isOperator();
+    }
+
+    // Trade Rooms: strictly scoped to the assigned Buyer, Seller, or Operator.
     match /trade_rooms/{roomId} {
-      // Only the specific buyer and seller can read/write the trade room.
-      allow read, write: if isSignedIn() && (isOperator() || resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid);
+      allow read: if isOperator()
+        || (isSignedIn() && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid));
+      allow create: if isOperator()
+        || (isSignedIn() && (request.resource.data.buyerId == request.auth.uid || request.resource.data.sellerId == request.auth.uid));
+      allow update: if isOperator()
+        || (isSignedIn() && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid));
+      allow delete: if isOperator();
+    }
+
+    // Saved Opportunities & Trade Memory: private per user.
+    match /opportunities/{oppId} {
+      allow read, write: if isOperator() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+    }
+
+    // Audit Events: append-only by authenticated users, readable by Operators only.
+    match /audit_events/{eventId} {
+      allow read: if isOperator();
+      allow create: if isSignedIn() && request.resource.data.actorId == request.auth.uid;
+      allow update, delete: if false;
     }
   }
 }

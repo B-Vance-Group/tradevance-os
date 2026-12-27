@@ -119,10 +119,13 @@ export default function AuthPage() {
         await setDoc(doc(db, 'organizations', orgId), {
           name: companyName.trim(),
           type: role,
+          ownerId: userCred.user.uid,
+          memberIds: [userCred.user.uid],
           country,
           commodities: selectedCommodities,
           commercialIntent: intent.trim(),
           verificationStatus: 'Unverified',
+          isPublic: false,
           createdAt: now,
         });
 
@@ -179,9 +182,12 @@ export default function AuthPage() {
         await setDoc(doc(db, 'organizations', orgId), {
           name: orgName,
           type: role,
+          ownerId: userCred.user.uid,
+          memberIds: [userCred.user.uid],
           country,
           commodities: selectedCommodities,
           verificationStatus: 'Unverified',
+          isPublic: false,
           createdAt: now,
         });
 

@@ -351,7 +351,7 @@ export default function LandingPage() {
                     HS {c.hsCode}
                   </span>
                   <span className="absolute bottom-2.5 right-2.5 rounded-md bg-white/15 backdrop-blur-md px-2 py-0.5 text-[10px] font-mono text-white">
-                    {c.evidence}
+                    {c.evidence === 'IN_INTEGRATION' ? 'In Integration' : c.evidence}
                   </span>
                 </div>
                 <div className="p-4 flex-1 flex flex-col">
@@ -717,8 +717,8 @@ export default function LandingPage() {
                   <div key={d.id} className="leading-snug" title={`${d.title} — ${d.ref}`}>• {d.title}</div>
                 ))}
               </div>
-              <p className="pt-2 text-[10px] text-slate-400">
-                Regulatory references: UU PDP 27/2022 · PP 71/2019 · PP 80/2019 · Permenkominfo 5/2020 · Permendag 19/2026. Machine translations are non-authoritative for legal texts.
+              <p className="pt-2 text-[10px] text-slate-400 leading-relaxed">
+                Indonesia: UU PDP 27/2022 · PP 71/2019 · PP 80/2019 · Permenkominfo 5/2020 · UU ITE (UU 1/2024) · Permendag 19/2026. International: Incoterms® 2020 · UCP 600 · CISG · GDPR · SG PDPA · OFAC/UN/EU Sanctions. Machine translations are non-authoritative.
               </p>
             </div>
           </div>

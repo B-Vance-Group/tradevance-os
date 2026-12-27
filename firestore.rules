@@ -6,19 +6,10 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function hasUserDoc() {
-      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
-    }
-
-    function getUserData() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-    }
-
     function isOperator() {
-      return isSignedIn() && (
-        request.auth.token.operator == true ||
-        (hasUserDoc() && getUserData().role == 'Operator')
-      );
+      return isSignedIn()
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.get('email', '') == 'yusuf@tradevance.id';
     }
 
     function isOwner(userId) {
@@ -29,94 +20,368 @@ service cloud.firestore {
       return role in ['Buyer', 'Seller'];
     }
 
-    function isOrgMember(orgId) {
-      return isSignedIn() && hasUserDoc() && getUserData().organizationId == orgId;
+    function validStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
     }
 
-    // Users: prevent self-escalation to Operator during signup or update.
+    function isOrgMemberById(orgId) {
+      return isSignedIn()
+        && validStr(orgId, 1, 128)
+        && exists(/databases/$(database)/documents/organizations/$(orgId))
+        && (
+          get(/databases/$(database)/documents/organizations/$(orgId)).data.get('ownerId', '') == request.auth.uid ||
+          request.auth.uid in get(/databases/$(database)/documents/organizations/$(orgId)).data.get('memberIds', [])
+        );
+    }
+
+    function hasValidRole(expected) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == expected;
+    }
+
+    function validPrice(val) {
+      return (val is number && val > 0 && val < 1000000000)
+        || (val is string && val.size() >= 1 && val.size() <= 50);
+    }
+
+    // USERS: Owner/Operator scoped; strict allowlist; prevents role/quota escalation & cross-org hijacking.
     match /users/{userId} {
-      allow read: if isOwner(userId) || isOperator();
+      allow get: if isOwner(userId) || isOperator();
+      allow list: if isOperator();
+
       allow create: if isOwner(userId)
-        && isValidPublicRole(request.resource.data.role)
         && request.resource.data.keys().hasAll(['email', 'role', 'name', 'organizationId', 'createdAt'])
-        && request.resource.data.email is string
-        && request.resource.data.name is string
-        && request.resource.data.name.size() <= 120;
+        && request.resource.data.keys().hasOnly([
+          'email', 'role', 'name', 'company', 'country', 'commodities',
+          'commercialIntent', 'organizationId', 'onboardingComplete', 'rfqQuota', 'createdAt'
+        ])
+        && isValidPublicRole(request.resource.data.role)
+        && validStr(request.resource.data.email, 3, 254)
+        && validStr(request.resource.data.name, 1, 120)
+        && validStr(request.resource.data.organizationId, 0, 128)
+        && (request.resource.data.organizationId == '' || isOrgMemberById(request.resource.data.organizationId))
+        && (!('company' in request.resource.data) || validStr(request.resource.data.company, 0, 200))
+        && (!('country' in request.resource.data) || validStr(request.resource.data.country, 0, 100))
+        && (!('commodities' in request.resource.data) || (request.resource.data.commodities is list && request.resource.data.commodities.size() <= 10))
+        && (!('commercialIntent' in request.resource.data) || validStr(request.resource.data.commercialIntent, 0, 500))
+        && (!('onboardingComplete' in request.resource.data) || request.resource.data.onboardingComplete is bool)
+        && (!('rfqQuota' in request.resource.data) || (request.resource.data.rfqQuota is int && request.resource.data.rfqQuota >= 0 && request.resource.data.rfqQuota <= 10))
+        && validStr(request.resource.data.createdAt, 1, 40);
+
       allow update: if isOperator() || (
         isOwner(userId)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'organizationId', 'internalRole', 'verificationStatus'])
-      );
-      allow delete: if isOperator();
-    }
-
-    // Organizations: public-safe discovery fields only; verificationStatus changes restricted to Operators.
-    match /organizations/{orgId} {
-      allow read: if true;
-      allow create: if isSignedIn()
-        && isValidPublicRole(request.resource.data.type)
-        && (!request.resource.data.keys().hasAny(['verificationStatus']) || request.resource.data.verificationStatus == 'Unverified');
-      allow update: if isOperator() || (
-        isOrgMember(orgId)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verificationStatus', 'riskScore', 'sanctionsStatus'])
-        || (
-          isOrgMember(orgId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verificationStatus', 'verificationDocs', 'registryNumber', 'country', 'updatedAt'])
-          && request.resource.data.verificationStatus in ['Tier 1 Pending', 'Tier 2 Pending', 'Pending Verification']
+        && request.resource.data.keys().hasOnly([
+          'email', 'role', 'name', 'company', 'country', 'commodities',
+          'commercialIntent', 'organizationId', 'onboardingComplete', 'rfqQuota', 'createdAt', 'updatedAt'
+        ])
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'email', 'role', 'createdAt', 'rfqQuota'
+        ])
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['organizationId']) ||
+          (
+            resource.data.get('organizationId', '') == ''
+            && validStr(request.resource.data.organizationId, 1, 128)
+            && isOrgMemberById(request.resource.data.organizationId)
+          )
         )
+        && (!('name' in request.resource.data) || validStr(request.resource.data.name, 1, 120))
+        && (!('company' in request.resource.data) || validStr(request.resource.data.company, 0, 200))
+        && (!('country' in request.resource.data) || validStr(request.resource.data.country, 0, 100))
+        && (!('commodities' in request.resource.data) || (request.resource.data.commodities is list && request.resource.data.commodities.size() <= 10))
+        && (!('commercialIntent' in request.resource.data) || validStr(request.resource.data.commercialIntent, 0, 500))
+        && (!('onboardingComplete' in request.resource.data) || request.resource.data.onboardingComplete is bool)
+        && (!('updatedAt' in request.resource.data) || validStr(request.resource.data.updatedAt, 1, 40))
       );
+
       allow delete: if isOperator();
     }
 
-    // RFQs: Buyers manage their own; authenticated Sellers read Published RFQs; Operators oversee all.
+    // ORGANIZATIONS: Strictly private to org owner/members & Operator (no public leak of KYC/risk fields).
+    match /organizations/{orgId} {
+      allow get, list: if isOperator()
+        || (isSignedIn() && (
+          resource.data.get('ownerId', '') == request.auth.uid ||
+          request.auth.uid in resource.data.get('memberIds', [])
+        ));
+
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasAll(['name', 'type', 'ownerId', 'verificationStatus', 'createdAt'])
+        && request.resource.data.keys().hasOnly([
+          'name', 'type', 'ownerId', 'memberIds', 'country', 'commodities',
+          'commercialIntent', 'verificationStatus', 'isPublic', 'createdAt'
+        ])
+        && request.resource.data.ownerId == request.auth.uid
+        && (!('memberIds' in request.resource.data) || (request.resource.data.memberIds is list && request.resource.data.memberIds.size() <= 5 && request.auth.uid in request.resource.data.memberIds))
+        && isValidPublicRole(request.resource.data.type)
+        && validStr(request.resource.data.name, 1, 200)
+        && request.resource.data.verificationStatus == 'Unverified'
+        && (!('isPublic' in request.resource.data) || request.resource.data.isPublic == false)
+        && (!('country' in request.resource.data) || validStr(request.resource.data.country, 0, 100))
+        && (!('commodities' in request.resource.data) || (request.resource.data.commodities is list && request.resource.data.commodities.size() <= 10))
+        && (!('commercialIntent' in request.resource.data) || validStr(request.resource.data.commercialIntent, 0, 500))
+        && validStr(request.resource.data.createdAt, 1, 40);
+
+      allow update: if isOperator() || (
+        isSignedIn()
+        && (resource.data.get('ownerId', '') == request.auth.uid || request.auth.uid in resource.data.get('memberIds', []))
+        && request.resource.data.keys().hasOnly([
+          'name', 'type', 'ownerId', 'memberIds', 'country', 'commodities',
+          'commercialIntent', 'verificationStatus', 'isPublic', 'registryNumber',
+          'verificationDocs', 'rejectionReason', 'createdAt', 'updatedAt'
+        ])
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'ownerId', 'type', 'createdAt', 'isPublic', 'rejectionReason'
+        ])
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['memberIds']) ||
+          (
+            resource.data.get('ownerId', '') == request.auth.uid
+            && request.resource.data.memberIds is list
+            && request.resource.data.memberIds.size() <= 5
+            && resource.data.get('ownerId', '') in request.resource.data.memberIds
+          )
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verificationStatus']) ||
+          (
+            resource.data.get('verificationStatus', 'Unverified') in ['Unverified', 'Action Required', 'Rejected']
+            && request.resource.data.verificationStatus in ['Tier 1 Pending', 'Tier 2 Pending', 'Pending Verification']
+          )
+        )
+        && (!('name' in request.resource.data) || validStr(request.resource.data.name, 1, 200))
+        && (!('country' in request.resource.data) || validStr(request.resource.data.country, 0, 100))
+        && (!('commodities' in request.resource.data) || (request.resource.data.commodities is list && request.resource.data.commodities.size() <= 10))
+        && (!('commercialIntent' in request.resource.data) || validStr(request.resource.data.commercialIntent, 0, 500))
+        && (!('registryNumber' in request.resource.data) || validStr(request.resource.data.registryNumber, 0, 100))
+        && (!('verificationDocs' in request.resource.data) || (request.resource.data.verificationDocs is map && request.resource.data.verificationDocs.size() <= 20))
+        && (!('updatedAt' in request.resource.data) || validStr(request.resource.data.updatedAt, 1, 40))
+      );
+
+      allow delete: if isOperator();
+    }
+
+    // RFQS: Buyers manage their own; Sellers read Published RFQs; Operators oversee all.
     match /rfqs/{rfqId} {
-      allow read: if isOperator()
-        || (isSignedIn() && resource.data.buyerId == request.auth.uid)
-        || (isSignedIn() && resource.data.status == 'Published');
-      allow create: if isSignedIn()
-        && hasUserDoc()
-        && (getUserData().role == 'Buyer' || isOperator())
-        && request.resource.data.buyerId == request.auth.uid;
-      allow update: if isOperator()
-        || (isSignedIn() && resource.data.buyerId == request.auth.uid);
+      allow get, list: if isOperator()
+        || (isSignedIn() && resource.data.get('buyerId', '') == request.auth.uid)
+        || (hasValidRole('Seller') && resource.data.get('status', '') == 'Published');
+
+      allow create: if isOperator() || (
+        hasValidRole('Buyer')
+        && request.resource.data.buyerId == request.auth.uid
+        && request.resource.data.get('status', 'Published') in ['Draft', 'Published']
+        && request.resource.data.keys().hasAll(['commodity', 'quantity', 'destination', 'incoterm', 'buyerId', 'status'])
+        && request.resource.data.keys().hasOnly([
+          'commodity', 'quantity', 'destination', 'incoterm', 'targetPrice', 'paymentTerm',
+          'buyerId', 'buyerCompany', 'organizationId', 'status', 'source', 'notes', 'createdAt'
+        ])
+        && validStr(request.resource.data.commodity, 1, 200)
+        && validStr(request.resource.data.quantity, 1, 100)
+        && validStr(request.resource.data.destination, 1, 200)
+        && request.resource.data.incoterm in ['FOB', 'CIF', 'CFR', 'DAP', 'DDP', 'EXW']
+        && (!('targetPrice' in request.resource.data) || validStr(request.resource.data.targetPrice, 0, 100))
+        && (!('paymentTerm' in request.resource.data) || validStr(request.resource.data.paymentTerm, 0, 120))
+        && (!('buyerCompany' in request.resource.data) || validStr(request.resource.data.buyerCompany, 0, 200))
+        && (!('source' in request.resource.data) || validStr(request.resource.data.source, 0, 80))
+        && (!('notes' in request.resource.data) || validStr(request.resource.data.notes, 0, 2000))
+        && (!('organizationId' in request.resource.data) || isOrgMemberById(request.resource.data.organizationId))
+        && (!('createdAt' in request.resource.data) || request.resource.data.createdAt is timestamp || validStr(request.resource.data.createdAt, 1, 40))
+      );
+
+      allow update: if isOperator() || (
+        isSignedIn()
+        && resource.data.get('buyerId', '') == request.auth.uid
+        && !(resource.data.get('status', 'Published') in ['Closed', 'Awarded'])
+        && request.resource.data.keys().hasOnly([
+          'commodity', 'quantity', 'destination', 'incoterm', 'targetPrice', 'paymentTerm',
+          'buyerId', 'buyerCompany', 'organizationId', 'status', 'source', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['buyerId', 'organizationId', 'createdAt'])
+        && (!('status' in request.resource.data) || request.resource.data.status in ['Draft', 'Published', 'Closed', 'Awarded'])
+        && (!('commodity' in request.resource.data) || validStr(request.resource.data.commodity, 1, 200))
+        && (!('quantity' in request.resource.data) || validStr(request.resource.data.quantity, 1, 100))
+        && (!('destination' in request.resource.data) || validStr(request.resource.data.destination, 1, 200))
+        && (!('incoterm' in request.resource.data) || request.resource.data.incoterm in ['FOB', 'CIF', 'CFR', 'DAP', 'DDP', 'EXW'])
+        && (!('targetPrice' in request.resource.data) || validStr(request.resource.data.targetPrice, 0, 100))
+        && (!('paymentTerm' in request.resource.data) || validStr(request.resource.data.paymentTerm, 0, 120))
+        && (!('notes' in request.resource.data) || validStr(request.resource.data.notes, 0, 2000))
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp || validStr(request.resource.data.updatedAt, 1, 40))
+      );
+
       allow delete: if isOperator();
     }
 
-    // Quotes: Sellers read/create/update their own; RFQ Buyer reads quotes submitted to their RFQ.
+    // QUOTES: Bound to valid Published RFQ; buyer controls shortlist/accept/reject transitions.
     match /quotes/{quoteId} {
-      allow read: if isOperator()
-        || (isSignedIn() && resource.data.sellerId == request.auth.uid)
-        || (isSignedIn() && exists(/databases/$(database)/documents/rfqs/$(resource.data.rfqId))
-            && get(/databases/$(database)/documents/rfqs/$(resource.data.rfqId)).data.buyerId == request.auth.uid);
-      allow create: if isSignedIn()
-        && hasUserDoc()
-        && (getUserData().role == 'Seller' || isOperator())
-        && request.resource.data.sellerId == request.auth.uid;
+      allow get, list: if isOperator()
+        || (isSignedIn() && resource.data.get('sellerId', '') == request.auth.uid)
+        || (
+          isSignedIn()
+          && validStr(resource.data.get('rfqId', ''), 1, 128)
+          && exists(/databases/$(database)/documents/rfqs/$(resource.data.rfqId))
+          && get(/databases/$(database)/documents/rfqs/$(resource.data.rfqId)).data.get('buyerId', '') == request.auth.uid
+        );
+
+      allow create: if isOperator() || (
+        hasValidRole('Seller')
+        && request.resource.data.sellerId == request.auth.uid
+        && validStr(request.resource.data.get('rfqId', ''), 1, 128)
+        && exists(/databases/$(database)/documents/rfqs/$(request.resource.data.rfqId))
+        && get(/databases/$(database)/documents/rfqs/$(request.resource.data.rfqId)).data.get('status', '') == 'Published'
+        && request.resource.data.get('status', 'Submitted') == 'Submitted'
+        && request.resource.data.keys().hasAll(['rfqId', 'sellerId', 'pricePerUnit', 'status'])
+        && request.resource.data.keys().hasOnly([
+          'rfqId', 'sellerId', 'sellerCompany', 'pricePerUnit', 'leadTime', 'remarks', 'status', 'createdAt'
+        ])
+        && validPrice(request.resource.data.pricePerUnit)
+        && (!('sellerCompany' in request.resource.data) || validStr(request.resource.data.sellerCompany, 0, 200))
+        && (!('leadTime' in request.resource.data) || validStr(request.resource.data.leadTime, 0, 100))
+        && (!('remarks' in request.resource.data) || validStr(request.resource.data.remarks, 0, 1000))
+        && (!('createdAt' in request.resource.data) || request.resource.data.createdAt is timestamp || validStr(request.resource.data.createdAt, 1, 40))
+      );
+
       allow update: if isOperator()
-        || (isSignedIn() && resource.data.sellerId == request.auth.uid);
+        || (
+          isSignedIn()
+          && resource.data.get('sellerId', '') == request.auth.uid
+          && resource.data.get('status', 'Submitted') == 'Submitted'
+          && request.resource.data.keys().hasOnly([
+            'rfqId', 'sellerId', 'sellerCompany', 'pricePerUnit', 'leadTime', 'remarks', 'status', 'createdAt', 'updatedAt'
+          ])
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['sellerId', 'rfqId', 'createdAt'])
+          && request.resource.data.get('status', 'Submitted') in ['Submitted', 'Withdrawn']
+          && (!('pricePerUnit' in request.resource.data) || validPrice(request.resource.data.pricePerUnit))
+          && (!('leadTime' in request.resource.data) || validStr(request.resource.data.leadTime, 0, 100))
+          && (!('remarks' in request.resource.data) || validStr(request.resource.data.remarks, 0, 1000))
+          && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp || validStr(request.resource.data.updatedAt, 1, 40))
+        )
+        || (
+          isSignedIn()
+          && validStr(resource.data.get('rfqId', ''), 1, 128)
+          && exists(/databases/$(database)/documents/rfqs/$(resource.data.rfqId))
+          && get(/databases/$(database)/documents/rfqs/$(resource.data.rfqId)).data.get('buyerId', '') == request.auth.uid
+          && resource.data.get('status', 'Submitted') in ['Submitted', 'Shortlisted']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.status in ['Shortlisted', 'Accepted', 'Rejected']
+          && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp || validStr(request.resource.data.updatedAt, 1, 40))
+        );
+
       allow delete: if isOperator();
     }
 
-    // Trade Rooms: strictly scoped to the assigned Buyer, Seller, or Operator.
+    // TRADE ROOMS: Strictly paired Buyer/Seller from Shortlisted/Accepted quote; immutable participants.
     match /trade_rooms/{roomId} {
-      allow read: if isOperator()
-        || (isSignedIn() && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid));
-      allow create: if isOperator()
-        || (isSignedIn() && (request.resource.data.buyerId == request.auth.uid || request.resource.data.sellerId == request.auth.uid));
-      allow update: if isOperator()
-        || (isSignedIn() && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid));
+      allow get, list: if isOperator()
+        || (isSignedIn() && (resource.data.get('buyerId', '') == request.auth.uid || resource.data.get('sellerId', '') == request.auth.uid));
+
+      allow create: if isOperator() || (
+        isSignedIn()
+        && request.resource.data.keys().hasAll(['buyerId', 'sellerId', 'rfqId', 'quoteId'])
+        && request.resource.data.keys().hasOnly([
+          'buyerId', 'sellerId', 'buyerCompany', 'sellerCompany', 'rfqId', 'quoteId',
+          'commodity', 'status', 'milestones', 'createdAt', 'updatedAt'
+        ])
+        && validStr(request.resource.data.buyerId, 1, 128)
+        && validStr(request.resource.data.sellerId, 1, 128)
+        && validStr(request.resource.data.rfqId, 1, 128)
+        && validStr(request.resource.data.quoteId, 1, 128)
+        && request.resource.data.buyerId != request.resource.data.sellerId
+        && (request.resource.data.buyerId == request.auth.uid || request.resource.data.sellerId == request.auth.uid)
+        && exists(/databases/$(database)/documents/rfqs/$(request.resource.data.rfqId))
+        && exists(/databases/$(database)/documents/quotes/$(request.resource.data.quoteId))
+        && get(/databases/$(database)/documents/rfqs/$(request.resource.data.rfqId)).data.get('buyerId', '') == request.resource.data.buyerId
+        && get(/databases/$(database)/documents/quotes/$(request.resource.data.quoteId)).data.get('sellerId', '') == request.resource.data.sellerId
+        && get(/databases/$(database)/documents/quotes/$(request.resource.data.quoteId)).data.get('rfqId', '') == request.resource.data.rfqId
+        && get(/databases/$(database)/documents/quotes/$(request.resource.data.quoteId)).data.get('status', '') in ['Shortlisted', 'Accepted']
+        && request.resource.data.get('status', 'Active') == 'Active'
+        && (!('buyerCompany' in request.resource.data) || validStr(request.resource.data.buyerCompany, 0, 200))
+        && (!('sellerCompany' in request.resource.data) || validStr(request.resource.data.sellerCompany, 0, 200))
+        && (!('commodity' in request.resource.data) || validStr(request.resource.data.commodity, 0, 200))
+        && (!('milestones' in request.resource.data) || (request.resource.data.milestones is list && request.resource.data.milestones.size() <= 30))
+        && (!('createdAt' in request.resource.data) || request.resource.data.createdAt is timestamp || validStr(request.resource.data.createdAt, 1, 40))
+      );
+
+      allow update: if isOperator() || (
+        isSignedIn()
+        && (resource.data.get('buyerId', '') == request.auth.uid || resource.data.get('sellerId', '') == request.auth.uid)
+        && resource.data.get('status', 'Active') in ['Active', 'In Negotiation', 'Pending Docs', 'Execution']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'milestones', 'updatedAt'])
+        && (!('status' in request.resource.data) || request.resource.data.status in ['Active', 'In Negotiation', 'Pending Docs', 'Execution', 'Disputed'])
+        && (!('milestones' in request.resource.data) || (request.resource.data.milestones is list && request.resource.data.milestones.size() <= 30))
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp || validStr(request.resource.data.updatedAt, 1, 40))
+      );
+
       allow delete: if isOperator();
+
+      // Immutable Trade Room messages subcollection
+      match /messages/{messageId} {
+        allow get, list: if isOperator()
+          || (
+            isSignedIn()
+            && exists(/databases/$(database)/documents/trade_rooms/$(roomId))
+            && (
+              get(/databases/$(database)/documents/trade_rooms/$(roomId)).data.get('buyerId', '') == request.auth.uid ||
+              get(/databases/$(database)/documents/trade_rooms/$(roomId)).data.get('sellerId', '') == request.auth.uid
+            )
+          );
+        allow create: if isSignedIn()
+          && exists(/databases/$(database)/documents/trade_rooms/$(roomId))
+          && (
+            get(/databases/$(database)/documents/trade_rooms/$(roomId)).data.get('buyerId', '') == request.auth.uid ||
+            get(/databases/$(database)/documents/trade_rooms/$(roomId)).data.get('sellerId', '') == request.auth.uid
+          )
+          && request.resource.data.keys().hasAll(['senderId', 'body', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['senderId', 'senderName', 'body', 'createdAt'])
+          && request.resource.data.senderId == request.auth.uid
+          && validStr(request.resource.data.body, 1, 4000)
+          && (!('senderName' in request.resource.data) || validStr(request.resource.data.senderName, 0, 120))
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
     }
 
-    // Saved Opportunities & Trade Memory: private per user.
+    // SAVED OPPORTUNITIES: Strictly private to ownerId.
     match /opportunities/{oppId} {
-      allow read, write: if isOperator() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
-      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow get, list: if isSignedIn() && resource.data.get('ownerId', '') == request.auth.uid;
+      allow create: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.keys().hasAll(['ownerId', 'title'])
+        && request.resource.data.keys().hasOnly(['ownerId', 'title', 'commodity', 'notes', 'score', 'createdAt', 'updatedAt'])
+        && validStr(request.resource.data.title, 1, 200)
+        && (!('commodity' in request.resource.data) || validStr(request.resource.data.commodity, 0, 200))
+        && (!('notes' in request.resource.data) || validStr(request.resource.data.notes, 0, 2000))
+        && (!('score' in request.resource.data) || (request.resource.data.score is number && request.resource.data.score >= 0 && request.resource.data.score <= 100))
+        && (!('createdAt' in request.resource.data) || request.resource.data.createdAt is timestamp || validStr(request.resource.data.createdAt, 1, 40));
+      allow update: if isSignedIn()
+        && resource.data.get('ownerId', '') == request.auth.uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerId', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['ownerId', 'title', 'commodity', 'notes', 'score', 'createdAt', 'updatedAt'])
+        && (!('title' in request.resource.data) || validStr(request.resource.data.title, 1, 200))
+        && (!('commodity' in request.resource.data) || validStr(request.resource.data.commodity, 0, 200))
+        && (!('notes' in request.resource.data) || validStr(request.resource.data.notes, 0, 2000))
+        && (!('score' in request.resource.data) || (request.resource.data.score is number && request.resource.data.score >= 0 && request.resource.data.score <= 100))
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp || validStr(request.resource.data.updatedAt, 1, 40));
+      allow delete: if isSignedIn() && resource.data.get('ownerId', '') == request.auth.uid;
     }
 
-    // Audit Events: append-only by authenticated users, readable by Operators only.
+    // AUDIT EVENTS: Append-only, enum-validated, server-timestamped, readable by Operator only.
     match /audit_events/{eventId} {
-      allow read: if isOperator();
-      allow create: if isSignedIn() && request.resource.data.actorId == request.auth.uid;
+      allow get, list: if isOperator();
+      allow create: if isSignedIn()
+        && request.resource.data.actorId == request.auth.uid
+        && request.resource.data.keys().hasAll(['actorId', 'action', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['actorId', 'action', 'entityType', 'entityId', 'summary', 'createdAt'])
+        && request.resource.data.action in [
+          'rfq_created', 'rfq_updated', 'quote_submitted', 'quote_status_changed',
+          'verification_submitted', 'verification_approved', 'verification_rejected',
+          'room_created', 'room_status_changed', 'profile_updated'
+        ]
+        && (!('entityType' in request.resource.data) || validStr(request.resource.data.entityType, 0, 60))
+        && (!('entityId' in request.resource.data) || validStr(request.resource.data.entityId, 0, 128))
+        && (!('summary' in request.resource.data) || validStr(request.resource.data.summary, 0, 500))
+        && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
     }
   }

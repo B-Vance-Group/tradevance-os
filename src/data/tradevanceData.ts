@@ -3,7 +3,7 @@ export type EvidenceLevel =
   | 'CURATED'
   | 'CALCULATED'
   | 'MODEL_INFERENCE'
-  | 'INTEGRATION_READY';
+  | 'IN_INTEGRATION';
 
 export type VerificationTier =
   | 'Unverified'
@@ -177,7 +177,7 @@ export const COMMODITY_UNIVERSE: CommodityItem[] = [
     incoterms: ['CIF', 'FOB', 'EXW'],
     originFocus: ['Indonesia', 'DRC / Zambia', 'Chile'],
     image: '/assets/commodity-metals.jpg',
-    evidence: 'INTEGRATION_READY',
+    evidence: 'IN_INTEGRATION',
     summary: 'High-value electrolytic copper requiring enhanced KYB, sanctions screening, and confirmed DLC settlement.',
     riskTag: 'Controlled',
   },
@@ -207,7 +207,7 @@ export const COMMODITY_UNIVERSE: CommodityItem[] = [
     incoterms: ['FOB', 'CFR', 'CIF'],
     originFocus: ['Indonesia (Kalimantan / Sumatra)'],
     image: '/assets/commodity-metals.jpg',
-    evidence: 'INTEGRATION_READY',
+    evidence: 'IN_INTEGRATION',
     summary: 'Power generation and cement kiln energy supply with structured survey and laytime governance.',
     riskTag: 'Controlled',
   },
@@ -453,25 +453,25 @@ export const PRICING_TIERS = [
 ];
 
 export const LEGAL_DOCUMENTS = [
-  { id: 'tos', title: 'Terms of Service', version: 'v1.0', status: 'Draft — Legal Review', jurisdiction: 'Indonesia / Global', ref: 'PP 71/2019 · ITE Amendment' },
-  { id: 'privacy', title: 'Privacy Policy & PDP Notice', version: 'v1.0', status: 'Draft — Legal Review', jurisdiction: 'Indonesia / Global', ref: 'UU PDP No. 27/2022' },
-  { id: 'commerce', title: 'Buyer & Seller Participation Terms', version: 'v1.0', status: 'Effective Baseline', jurisdiction: 'Cross-Border B2B', ref: 'PP 80/2019 · Permendag 19/2026' },
-  { id: 'ai-data', title: 'AI, Data, Trust & Verification Policy', version: 'v1.0', status: 'Published Baseline', jurisdiction: 'Global OS', ref: 'Bounded AI Governance' },
-  { id: 'cookies', title: 'Cookie & Consent Policy', version: 'v1.0', status: 'Draft — Legal Review', jurisdiction: 'Global', ref: 'Explicit Consent Gate' },
-  { id: 'dpa', title: 'Enterprise Data Processing Addendum', version: 'v1.0', status: 'Available on Request', jurisdiction: 'Enterprise', ref: 'UU PDP / GDPR Alignment' },
-  { id: 'fees', title: 'Billing, Fees, Refunds & Disputes', version: 'v1.0', status: 'Integration Ready', jurisdiction: 'IDR / International', ref: 'Xendit / Midtrans Boundary' },
-  { id: 'security', title: 'Security & Responsible Disclosure', version: 'v1.0', status: 'Published Baseline', jurisdiction: 'Global', ref: 'Least Privilege & Audit' },
+  { id: 'tos', title: 'Terms of Service', version: 'v1.1', status: 'Compliance Reviewed', jurisdiction: 'Indonesia / Global', ref: 'PP 71/2019 · UU ITE (UU 1/2024)' },
+  { id: 'privacy', title: 'Privacy Policy & PDP Notice', version: 'v1.1', status: 'Compliance Reviewed', jurisdiction: 'ID · EU · SG', ref: 'UU PDP 27/2022 · GDPR · SG PDPA' },
+  { id: 'commerce', title: 'Buyer & Seller Participation Terms', version: 'v1.1', status: 'Effective Baseline', jurisdiction: 'Cross-Border B2B', ref: 'Permendag 19/2026 · PP 80/2019 · CISG' },
+  { id: 'ai-data', title: 'AI, Data, Trust & Verification Policy', version: 'v1.1', status: 'Published Baseline', jurisdiction: 'Global OS', ref: 'Permendag 19/2026 (Ps. 16 & AI) · Bounded AI' },
+  { id: 'cookies', title: 'Cookie & Consent Policy', version: 'v1.1', status: 'Compliance Reviewed', jurisdiction: 'Global', ref: 'UU PDP 27/2022 · ePrivacy / Explicit Consent' },
+  { id: 'dpa', title: 'Enterprise Data Processing Addendum', version: 'v1.1', status: 'Available on Request', jurisdiction: 'Enterprise', ref: 'UU PDP · GDPR Art. 28 / SCC Alignment' },
+  { id: 'fees', title: 'Billing, Fees, Refunds & Disputes', version: 'v1.1', status: 'In Integration', jurisdiction: 'IDR / International', ref: 'Permendag 19/2026 (Ps. 10 & 14) · UCP 600' },
+  { id: 'security', title: 'Sanctions, Export Control & Security', version: 'v1.1', status: 'Published Baseline', jurisdiction: 'Global', ref: 'OFAC · UN · EU · FATF AML/KYB' },
 ];
 
 export const INTEGRATION_PROVIDERS = [
   { id: 'firebase-auth', name: 'Firebase Identity (Google / Email)', layer: 'Identity', status: 'LIVE' as const, detail: 'Active authentication & session management on tradevance-os.' },
   { id: 'firestore', name: 'Cloud Firestore System of Record', layer: 'Database', status: 'LIVE' as const, detail: 'Tenant-isolated persistence for users, orgs, RFQs, quotes & rooms.' },
-  { id: 'xendit', name: 'Xendit Payments (Primary — ID/SEA)', layer: 'Payments', status: 'INTEGRATION_READY' as const, detail: 'Webhook & state-machine boundary ready; awaits production KYB & key.' },
-  { id: 'midtrans', name: 'Midtrans Payments (Fallback — ID)', layer: 'Payments', status: 'INTEGRATION_READY' as const, detail: 'Secondary IDR gateway configured behind feature flag.' },
-  { id: 'kyb', name: 'Global KYB / UBO Verification Provider', layer: 'Trust', status: 'INTEGRATION_READY' as const, detail: 'Tier 3 Enhanced Verified activates once provider contract is live.' },
-  { id: 'sanctions', name: 'OFAC / UN / EU Sanctions Screening API', layer: 'Compliance', status: 'INTEGRATION_READY' as const, detail: 'Time-bounded automated screening queue wired to Risk Engine.' },
-  { id: 'customs', name: 'Licensed Customs & B/L Trade Feed', layer: 'Intelligence', status: 'INTEGRATION_READY' as const, detail: 'Data Fabric schema ready for licensed TradeInt/UN Comtrade feeds.' },
-  { id: 'logistics', name: 'AIS Vessel & Container Rate Feed', layer: 'Logistics', status: 'INTEGRATION_READY' as const, detail: 'Real-time carrier schedules plug into 3D Load & Landed-Cost engine.' },
+  { id: 'xendit', name: 'Xendit Payments (Primary — ID/SEA)', layer: 'Payments', status: 'In Integration' as const, detail: 'Webhook & state-machine boundary built; production KYB & API key onboarding.' },
+  { id: 'midtrans', name: 'Midtrans Payments (Fallback — ID)', layer: 'Payments', status: 'In Integration' as const, detail: 'Secondary IDR gateway configured behind feature flag.' },
+  { id: 'kyb', name: 'Global KYB / UBO Verification Provider', layer: 'Trust', status: 'In Integration' as const, detail: 'Tier 3 Enhanced Verified activates once provider contract is live.' },
+  { id: 'sanctions', name: 'OFAC / UN / EU Sanctions Screening API', layer: 'Compliance', status: 'In Integration' as const, detail: 'Time-bounded automated screening queue wired to Risk Engine.' },
+  { id: 'customs', name: 'Licensed Customs & B/L Trade Feed', layer: 'Intelligence', status: 'In Integration' as const, detail: 'Data Fabric schema ready for licensed TradeInt / UN Comtrade feeds.' },
+  { id: 'logistics', name: 'AIS Vessel & Container Rate Feed', layer: 'Logistics', status: 'In Integration' as const, detail: 'Real-time carrier schedules plug into 3D Load & Landed-Cost engine.' },
 ];
 
 export interface ParsedDemand {

@@ -477,7 +477,7 @@ export function LogisticsCenterModule() {
       <div className="tv-card overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
           <h3 className="font-display font-bold text-base">Active Maritime Corridor Benchmarks</h3>
-          <EvidencePill label="INTEGRATION_READY" />
+          <EvidencePill label="In Integration" />
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
@@ -523,7 +523,7 @@ export function TradeFinanceModule() {
     <div className="space-y-6 tv-enter">
       <div>
         <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-gold-500 dark:text-gold-400">
-          <Wallet size={13} /> Trade Finance & Payments <EvidencePill label="INTEGRATION_READY" />
+          <Wallet size={13} /> Trade Finance & Payments <EvidencePill label="In Integration" />
         </div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">Payment readiness & risk-gated settlement</h1>
       </div>
@@ -532,13 +532,13 @@ export function TradeFinanceModule() {
         <div className="tv-card p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-display font-bold text-base flex items-center gap-2"><CreditCard size={16} className="text-gold-400" /> Xendit (Primary Gateway — ID / SEA)</h3>
-            <EvidencePill label="INTEGRATION_READY" />
+            <EvidencePill label="In Integration" />
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Default entity: PT Tradevance Global Resources (IDR / multi-currency roadmap). Settlement webhooks are idempotent and blocked until verification + risk gate pass.
           </p>
           <div className="rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 p-3 text-xs flex justify-between">
-            <span>Fallback Provider</span><span className="font-mono">Midtrans (ID) · INTEGRATION_READY</span>
+            <span>Fallback Provider</span><span className="font-mono">Midtrans (ID) · In Integration</span>
           </div>
         </div>
 

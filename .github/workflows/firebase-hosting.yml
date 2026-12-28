@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: firebase-hosting-live
@@ -32,10 +33,12 @@ jobs:
       - name: Build production bundle
         run: npm run build
 
-      - name: Deploy to Firebase Hosting (live)
-        uses: FirebaseExtended/action-hosting-deploy@v0
+      - name: Authenticate to Google Cloud (Keyless WIF)
+        uses: google-github-actions/auth@v2
         with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TRADEVANCE_OS }}
-          channelId: live
-          projectId: tradevance-os
+          workload_identity_provider: projects/872704491179/locations/global/workloadIdentityPools/github-pool/providers/github-oidc
+          service_account: github-hosting-deployer@tradevance-os.iam.gserviceaccount.com
+          create_credentials_file: true
+
+      - name: Deploy to Firebase Hosting (live)
+        run: npx --yes firebase-tools@latest deploy --only hosting --project tradevance-os --non-interactive

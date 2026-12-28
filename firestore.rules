@@ -9,7 +9,7 @@ service cloud.firestore {
     function isOperator() {
       return isSignedIn()
         && request.auth.token.get('email_verified', false) == true
-        && request.auth.token.get('email', '') == 'yusuf@tradevance.id';
+        && request.auth.token.get('email', '') == 'info@tradevanceglobal.com';
     }
 
     function isOwner(userId) {

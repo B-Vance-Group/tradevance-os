@@ -269,7 +269,7 @@ export default function AuthPage() {
 
         <div className="relative z-10 flex items-center justify-between text-xs text-slate-400">
           <span>Public discovery stays open. Protected trades require authentication.</span>
-          <span className="font-mono text-gold-300/80">tradevance-os.web.app</span>
+          <span className="font-mono text-gold-300/80">os.tradevanceglobal.com</span>
         </div>
       </div>
 

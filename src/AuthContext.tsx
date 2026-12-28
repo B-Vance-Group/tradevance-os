@@ -66,7 +66,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         onboardingComplete = Boolean(d.onboardingComplete);
       }
 
-      if (user.email?.toLowerCase().endsWith('@tradevance.com') || user.email?.toLowerCase().endsWith('@tradevance.id')) {
+      const emailLower = user.email?.toLowerCase() || '';
+      if (
+        emailLower === 'info@tradevanceglobal.com' ||
+        emailLower.endsWith('@tradevance.com') ||
+        emailLower.endsWith('@tradevance.id')
+      ) {
         role = 'Operator';
       }
 

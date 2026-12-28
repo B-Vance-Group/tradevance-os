@@ -203,6 +203,12 @@ export default function AuthPage() {
           rfqQuota: 5,
           createdAt: now,
         });
+        setNotice(`Workspace created as ${role}. Entering your ${role} Trade OS…`);
+      } else {
+        const existingRole = docSnap.data()?.role;
+        if (existingRole && existingRole !== role && existingRole !== 'Operator') {
+          setNotice(`This Google account is already registered as ${existingRole}. Entering your ${existingRole} Trade OS…`);
+        }
       }
       await refreshUserData();
     } catch (err: any) {
@@ -221,7 +227,7 @@ export default function AuthPage() {
       {/* Left Luxury Editorial Panel */}
       <div className="hidden lg:flex lg:col-span-6 relative overflow-hidden flex-col justify-between p-12 border-r border-white/10">
         <img
-          src="/assets/auth-boardroom.jpg"
+          src="/assets/auth-boardroom.webp"
           alt="Tradevance Executive Trade Room"
           className="absolute inset-0 w-full h-full object-cover"
         />
@@ -359,31 +365,39 @@ export default function AuthPage() {
               </form>
             ) : (
               <form onSubmit={handleAuth} className="space-y-4">
-                {/* Role selection on Sign Up Step 1 ONLY (Operator intentionally hidden per Masterplan ADR #4) */}
-                {isSignUp && step === 1 && (
-                  <div className="grid grid-cols-2 gap-3 mb-2">
-                    {[
-                      { id: 'Buyer' as const, icon: Briefcase, title: 'Buyer', desc: 'Source & procure globally' },
-                      { id: 'Seller' as const, icon: Package, title: 'Seller', desc: 'Supply qualified demand' },
-                    ].map((r) => (
-                      <button
-                        type="button"
-                        key={r.id}
-                        onClick={() => setRole(r.id)}
-                        className={`text-left rounded-xl border p-3.5 transition-all ${
-                          role === r.id
-                            ? 'border-gold-400 bg-gold-400/10 shadow-sm'
-                            : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#0c1524] hover:border-slate-300 dark:hover:border-white/25'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <r.icon size={16} className={role === r.id ? 'text-gold-400' : 'text-slate-400'} />
-                          {role === r.id && <CheckCircle2 size={14} className="text-gold-400" />}
-                        </div>
-                        <div className="text-sm font-bold">{r.title}</div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">{r.desc}</div>
-                      </button>
-                    ))}
+                {/* Role selection visible on Sign In AND Sign Up Step 1 (Operator stays hidden & auto-routed) */}
+                {(!isSignUp || step === 1) && (
+                  <div className="space-y-2 mb-2">
+                    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <span>Select Workspace Role</span>
+                      <span className={role === 'Buyer' ? 'text-gold-600 dark:text-gold-300 font-bold' : 'text-sky-600 dark:text-sky-300 font-bold'}>
+                        Active: {role === 'Seller' ? 'Seller / Supplier' : 'Buyer'}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      {[
+                        { id: 'Buyer' as const, icon: Briefcase, title: 'Buyer', desc: 'Source & procure globally', accent: 'border-gold-400 bg-gold-400/12 text-gold-500 dark:text-gold-300' },
+                        { id: 'Seller' as const, icon: Package, title: 'Seller / Supplier', desc: 'Supply qualified demand', accent: 'border-sky-400 bg-sky-500/12 text-sky-500 dark:text-sky-300' },
+                      ].map((r) => (
+                        <button
+                          type="button"
+                          key={r.id}
+                          onClick={() => setRole(r.id)}
+                          className={`text-left rounded-xl border p-3.5 transition-all ${
+                            role === r.id
+                              ? `${r.accent} shadow-sm`
+                              : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#0c1524] hover:border-slate-300 dark:hover:border-white/25'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-1">
+                            <r.icon size={16} className={role === r.id ? '' : 'text-slate-400'} />
+                            {role === r.id && <CheckCircle2 size={14} />}
+                          </div>
+                          <div className="text-sm font-bold text-slate-900 dark:text-white">{r.title}</div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">{r.desc}</div>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
 
@@ -554,6 +568,16 @@ export default function AuthPage() {
                   <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400">or continue with</span>
                   <div className="h-px bg-slate-200 dark:bg-white/10 flex-1" />
                 </div>
+                <div className={`mb-3 rounded-lg border px-3 py-2 text-[11px] flex items-center justify-between ${
+                  role === 'Buyer'
+                    ? 'border-gold-400/35 bg-gold-400/10 text-gold-700 dark:text-gold-200'
+                    : 'border-sky-400/35 bg-sky-500/10 text-sky-700 dark:text-sky-200'
+                }`}>
+                  <span>
+                    {isSignUp ? 'Registering' : 'Continuing'} with Google as <strong>{role === 'Seller' ? 'Seller / Supplier' : 'Buyer'}</strong>
+                  </span>
+                  <span className="font-mono text-[10px] opacity-80">Change above ↑</span>
+                </div>
                 <button
                   onClick={handleGoogleAuth}
                   disabled={loading}
@@ -561,8 +585,11 @@ export default function AuthPage() {
                   className="w-full rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0c1524] hover:border-gold-400/40 py-3 text-sm font-semibold flex items-center justify-center gap-3 transition disabled:opacity-50"
                 >
                   <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" className="w-4 h-4" />
-                  Continue with Google
+                  Continue with Google as {role === 'Seller' ? 'Seller / Supplier' : 'Buyer'}
                 </button>
+                <p className="mt-2 text-center text-[10px] text-slate-400">
+                  Existing accounts automatically enter their registered workspace role.
+                </p>
               </>
             )}
 

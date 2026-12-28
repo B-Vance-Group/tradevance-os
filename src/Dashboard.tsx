@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Activity, ArrowRight, Bell, Bot, Briefcase, Building2, CheckCircle2,
+  Activity, ArrowRight, Bell, Bot, BrainCircuit, Briefcase, Building2, CheckCircle2,
   Database, FileText, Globe, LayoutDashboard, LogOut, Menu, Package,
   Scale, Search, ShieldAlert, ShieldCheck, Ship, Sliders, Sparkles,
   Wallet, X

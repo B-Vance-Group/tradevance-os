@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense, lazy } from 'react';
 import {
   ArrowRight, BrainCircuit, CheckCircle2, ChevronDown, Globe, Layers,
   Lock, Menu, Package, Scale, ShieldCheck, Ship, Sparkles, X,
@@ -7,7 +7,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import TradeGlobe3D from './components/three/TradeGlobe3D';
-import ContainerLoad3D from './components/three/ContainerLoad3D';
+const ContainerLoad3D = lazy(() => import('./components/three/ContainerLoad3D'));
 import LanguageSwitcher from './LanguageSwitcher';
 import ThemeSwitcher from './ThemeSwitcher';
 import {
@@ -151,7 +151,7 @@ export default function LandingPage() {
       {/* HERO SECTION WITH CINEMATIC PORT BACKDROP & 3D INTERACTIVE GLOBE */}
       <section className="relative overflow-hidden border-b border-slate-200 dark:border-white/[0.08]">
         <img
-          src="/assets/hero-port.jpg"
+          src="/assets/hero-port.webp"
           alt="Global deep-sea container port"
           className="absolute inset-0 w-full h-full object-cover opacity-15 dark:opacity-28 pointer-events-none"
         />
@@ -345,7 +345,7 @@ export default function LandingPage() {
             {COMMODITY_UNIVERSE.map((c) => (
               <article key={c.id} className="tv-card tv-card-hover overflow-hidden flex flex-col">
                 <div className="relative h-36 overflow-hidden">
-                  <img src={c.image} alt={c.name} className="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
+                  <img src={c.image} loading="lazy" decoding="async" alt={c.name} className="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#05080f]/85 via-transparent to-transparent" />
                   <span className="absolute top-2.5 left-2.5 rounded-md bg-black/60 backdrop-blur-md px-2 py-0.5 text-[10px] font-mono text-gold-300">
                     HS {c.hsCode}
@@ -526,14 +526,16 @@ export default function LandingPage() {
             </div>
             <div className="lg:col-span-5 hidden lg:block">
               <div className="rounded-2xl overflow-hidden border border-white/10 h-32 relative">
-                <img src="/assets/logistics-ship.jpg" alt="Maritime container vessel" className="w-full h-full object-cover" />
+                <img src="/assets/logistics-ship.webp" loading="lazy" decoding="async" alt="Maritime container vessel" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#05080f]/80 via-[#05080f]/30 to-transparent flex items-center px-5">
                   <div className="text-xs text-white"><Ship size={16} className="text-gold-300 mb-1" /><div className="font-semibold">Maritime Execution Ready</div><div className="text-slate-300 text-[11px]">Linked directly to Trade Room milestones</div></div>
                 </div>
               </div>
             </div>
           </div>
-          <ContainerLoad3D />
+          <Suspense fallback={<div className="tv-card h-[360px] flex items-center justify-center text-xs font-mono text-slate-400">Loading 3D Load Optimizer…</div>}>
+            <ContainerLoad3D />
+          </Suspense>
         </div>
       </section>
 

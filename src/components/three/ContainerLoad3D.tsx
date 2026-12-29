@@ -36,8 +36,10 @@ export default function ContainerLoad3D({ compact = false }: { compact?: boolean
   const [boxKg, setBoxKg] = useState(550);
   const [yaw, setYaw] = useState(-0.62);
   const [pitch, setPitch] = useState(0.42);
+  const [zoom, setZoom] = useState(1);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const dragRef = useRef({ active: false, x: 0, y: 0 });
+  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchRef = useRef<number>(0);
 
   const container = CONTAINERS.find((c) => c.id === containerId) || CONTAINERS[2];
 
@@ -119,7 +121,7 @@ export default function ContainerLoad3D({ compact = false }: { compact?: boolean
     ctx.fillRect(0, 0, w, h);
 
     const maxDim = Math.max(container.lengthCm, container.widthCm * 2, container.heightCm * 2);
-    const scale = (Math.min(w, h) * 0.72) / (maxDim * 0.75);
+    const scale = ((Math.min(w, h) * 0.72) / (maxDim * 0.75)) * zoom;
     const halfL = container.lengthCm / 2;
     const halfW = container.widthCm / 2;
     const halfH = container.heightCm / 2;
@@ -226,46 +228,79 @@ export default function ContainerLoad3D({ compact = false }: { compact?: boolean
       isDark ? 'rgba(216,182,92,0.68)' : 'rgba(15,23,42,0.55)',
       true
     );
-  }, [container, packing, yaw, pitch, presetIdx]);
+  }, [container, packing, yaw, pitch, zoom, presetIdx]);
+
+  const handleReset = () => {
+    setYaw(-0.62);
+    setPitch(0.42);
+    setZoom(1);
+  };
 
   return (
-    <div className={`tv-card overflow-hidden ${compact ? 'p-4' : 'p-5 md:p-6'}`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div className={`tv-card overflow-hidden ${compact ? 'p-3.5 sm:p-4' : 'p-4 sm:p-5 md:p-6'}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-gold-400">
-            <Box size={14} /> 3D Container Load Optimizer
-            <span className="rounded-full bg-gold-400/15 px-2 py-0.5 text-[10px] font-semibold">CALCULATED</span>
+          <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-mono uppercase tracking-wider text-gold-400">
+            <Box size={13} /> 3D Container Load Optimizer
+            <span className="rounded-full bg-gold-400/15 px-2 py-0.5 text-[9px] font-semibold">CALCULATED</span>
           </div>
-          <h3 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
+          <h3 className="mt-1 text-base sm:text-lg font-bold text-slate-900 dark:text-white">
             Interactive 3D Packing & Freight Economics
           </h3>
         </div>
         <button
-          onClick={() => { setYaw(-0.62); setPitch(0.42); }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-gold-400/50 transition"
+          onClick={handleReset}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 px-2.5 py-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:border-gold-400/50 transition"
         >
-          <RotateCw size={13} /> Reset Angle
+          <RotateCw size={12} /> Reset View
         </button>
       </div>
 
-      <div className={`grid gap-5 ${compact ? 'lg:grid-cols-12' : 'xl:grid-cols-12'}`}>
+      <div className={`grid gap-4 sm:gap-5 ${compact ? 'lg:grid-cols-12' : 'xl:grid-cols-12'}`}>
         {/* 3D Viewport */}
         <div className={`${compact ? 'lg:col-span-7' : 'xl:col-span-7'} relative rounded-xl border border-slate-200 dark:border-white/10 bg-gradient-to-br from-slate-100 to-slate-200/70 dark:from-[#060b14] dark:to-[#0c1628] overflow-hidden`}>
           <canvas
             ref={canvasRef}
-            className="w-full h-[300px] md:h-[340px] cursor-grab active:cursor-grabbing block"
-            onPointerDown={(e) => { dragRef.current = { active: true, x: e.clientX, y: e.clientY }; }}
+            style={{ touchAction: 'none', WebkitUserSelect: 'none' }}
+            className="w-full h-[250px] sm:h-[300px] md:h-[340px] cursor-grab active:cursor-grabbing block touch-none"
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture?.(e.pointerId);
+              pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+              if (pointersRef.current.size === 2) {
+                const vals = Array.from(pointersRef.current.values());
+                pinchRef.current = Math.hypot(vals[0].x - vals[1].x, vals[0].y - vals[1].y);
+              }
+            }}
             onPointerMove={(e) => {
-              if (!dragRef.current.active) return;
-              const dx = e.clientX - dragRef.current.x;
-              const dy = e.clientY - dragRef.current.y;
+              if (!pointersRef.current.has(e.pointerId)) return;
+              const prev = pointersRef.current.get(e.pointerId)!;
+              pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+              if (pointersRef.current.size === 2) {
+                const vals = Array.from(pointersRef.current.values());
+                const dist = Math.hypot(vals[0].x - vals[1].x, vals[0].y - vals[1].y);
+                if (pinchRef.current > 0 && dist > 0) {
+                  setZoom((z) => Math.max(0.65, Math.min(1.85, z * (dist / pinchRef.current))));
+                }
+                pinchRef.current = dist;
+                return;
+              }
+              const dx = e.clientX - prev.x;
+              const dy = e.clientY - prev.y;
               setYaw((v) => v + dx * 0.01);
               setPitch((v) => Math.max(0.08, Math.min(1.1, v + dy * 0.008)));
-              dragRef.current.x = e.clientX;
-              dragRef.current.y = e.clientY;
             }}
-            onPointerUp={() => { dragRef.current.active = false; }}
-            onPointerLeave={() => { dragRef.current.active = false; }}
+            onPointerUp={(e) => {
+              pointersRef.current.delete(e.pointerId);
+              if (pointersRef.current.size < 2) pinchRef.current = 0;
+            }}
+            onPointerCancel={(e) => {
+              pointersRef.current.delete(e.pointerId);
+              if (pointersRef.current.size < 2) pinchRef.current = 0;
+            }}
+            onWheel={(e) => {
+              e.preventDefault();
+              setZoom((z) => Math.max(0.65, Math.min(1.85, z - e.deltaY * 0.001)));
+            }}
           />
           <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-2">
             <span className="rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1 text-[11px] font-mono text-white">

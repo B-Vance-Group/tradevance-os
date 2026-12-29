@@ -22,7 +22,6 @@ import {
   VERIFICATION_LADDER,
   parseTradeDemand,
   ParsedDemand,
-  PortHub,
 } from './data/tradevanceData';
 
 const QUICK_PROMPTS = [
@@ -40,7 +39,6 @@ export default function LandingPage() {
   const [parsed, setParsed] = useState<ParsedDemand>(() => parseTradeDemand(QUICK_PROMPTS[0]));
   const [discoveryTab, setDiscoveryTab] = useState<'commodities' | 'network' | 'corridors'>('commodities');
   const [activeStage, setActiveStage] = useState(0);
-  const [selectedHub, setSelectedHub] = useState<PortHub | null>(PORT_HUBS[0]);
   const [networkFilter, setNetworkFilter] = useState<'All' | 'Buyer' | 'Seller'>('All');
 
   useEffect(() => {
@@ -187,7 +185,7 @@ export default function LandingPage() {
               </p>
 
               {/* LIVE AI DEMAND INTAKE SANDBOX */}
-              <div className="tv-glass rounded-2xl p-3 sm:p-4 shadow-2xl border border-gold-400/30 max-w-2xl">
+              <div id="ai-intake-box" className="scroll-mt-24 tv-glass rounded-2xl p-3 sm:p-4 shadow-2xl border border-gold-400/30 max-w-2xl">
                 <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
                   <span className="flex items-center gap-1.5 text-gold-600 dark:text-gold-300 font-semibold">
                     <Sparkles size={12} /> Try AI Demand Intake
@@ -268,37 +266,16 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right Interactive 3D Globe */}
-            <div className="lg:col-span-5 flex flex-col items-center">
-              <div className="relative w-full aspect-square max-w-[490px]">
+            {/* Right Interactive 3D Real-Coastline Trade Globe */}
+            <div className="lg:col-span-5 flex flex-col items-center w-full">
+              <div className="relative w-full max-w-[540px]">
                 <TradeGlobe3D
-                  className="w-full h-full"
-                  onSelectHub={(hub) => setSelectedHub(hub)}
+                  className="w-full"
+                  onUseCorridor={(sampleDemand) => {
+                    handleParse(sampleDemand);
+                    scrollTo('ai-intake-box');
+                  }}
                 />
-                {selectedHub && (
-                  <div className="absolute bottom-2 left-2 right-2 tv-glass rounded-xl p-3 flex items-center justify-between gap-3 border border-gold-400/25">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-gold-500 dark:text-gold-300">
-                        <Globe size={11} /> Selected Corridor Hub · {selectedHub.role}
-                      </div>
-                      <div className="text-xs sm:text-sm font-bold truncate">{selectedHub.name}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                        {selectedHub.primaryCommodities.join(' · ')}
-                      </div>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <div className="text-[10px] font-mono text-slate-400">Est. Transit</div>
-                      <div className="font-mono text-sm font-bold text-slate-900 dark:text-white tabular-nums">
-                        {selectedHub.avgTransitFromJktDays === 0 ? 'Origin' : `${selectedHub.avgTransitFromJktDays}d`}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-              <div className="mt-2 flex items-center gap-4 text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-gold-400" /> Core Origin</span>
-                <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-sky-400" /> Expansion Corridor</span>
-                <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-400" /> Global Hub</span>
               </div>
             </div>
           </div>

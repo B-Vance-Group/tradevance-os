@@ -16,6 +16,7 @@ export default defineConfig({
           firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/storage'],
           recharts: ['recharts'],
           icons: ['lucide-react'],
+          globe: ['d3-geo', 'topojson-client', 'world-atlas/countries-110m.json'],
         },
       },
     },

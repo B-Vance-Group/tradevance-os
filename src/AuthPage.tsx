@@ -57,6 +57,13 @@ export default function AuthPage() {
     if (params.get('mode') === 'signup') setIsSignUp(true);
     const r = params.get('role');
     if (r === 'Buyer' || r === 'Seller') setRole(r);
+    const portParam = params.get('port');
+    const divParam = params.get('division');
+    if (portParam) {
+      const prefix = r === 'Seller' ? 'Supply / Export from' : 'Sourcing / RFQ to';
+      const divLabel = divParam && divParam !== 'all' ? ` (${divParam})` : '';
+      setIntent(`${prefix} ${portParam}${divLabel}`);
+    }
   }, [location.search]);
 
   const toggleCommodity = (name: string) => {

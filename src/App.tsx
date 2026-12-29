@@ -1,7 +1,8 @@
-import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import LandingPage from './LandingPage';
 import { AuthProvider, useAuth } from './AuthContext';
+import { initAnalytics, trackPageView } from './utils/analytics';
 
 // Route-level code splitting for drastically faster initial page load
 const Dashboard = lazy(() => import('./Dashboard'));
@@ -76,11 +77,23 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function RouteAnalyticsTracker() {
+  const location = useLocation();
+  useEffect(() => {
+    initAnalytics();
+  }, []);
+  useEffect(() => {
+    trackPageView(location.pathname);
+  }, [location.pathname]);
+  return null;
+}
+
 function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
         <BrowserRouter>
+          <RouteAnalyticsTracker />
           <Suspense fallback={<FullPageLoader />}>
             <Routes>
               <Route path="/" element={<LandingPage />} />

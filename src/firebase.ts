@@ -13,7 +13,7 @@ const firebaseConfig = {
   measurementId: "G-TY3F8K4ZT3"
 };
 
-const app = initializeApp(firebaseConfig);
+export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);

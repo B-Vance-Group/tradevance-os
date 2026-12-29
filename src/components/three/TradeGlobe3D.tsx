@@ -14,6 +14,11 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import worldAtlas from 'world-atlas/countries-110m.json';
+import {
+  trackGlobeCta,
+  trackGlobeFilter,
+  trackGlobePortSelect,
+} from '../../utils/analytics';
 import styles from './TradeGlobe3D.module.css';
 
 type PortKind = 'hq' | 'pol' | 'pod';
@@ -871,6 +876,14 @@ export default function TradeGlobe3D({
 
   useEffect(() => {
     onSelectPort?.(selectedPort);
+    if (selectedPort) {
+      trackGlobePortSelect(
+        selectedPort.id,
+        selectedPort.name,
+        selectedPort.kind,
+        cameraRef.current.division
+      );
+    }
   }, [selectedPort, onSelectPort]);
 
   // Real-time ticking local port clock while a port intelligence card is open
@@ -1631,6 +1644,11 @@ export default function TradeGlobe3D({
   const handlePrimaryCta = () => {
     if (!selectedPort) return;
     const role = selectedPort.kind === 'pod' ? 'Buyer' : 'Seller';
+    trackGlobeCta(
+      role === 'Buyer' ? 'launch_rfq' : 'register_supply',
+      selectedPort.name,
+      role
+    );
     const params = new URLSearchParams({
       mode: 'signup',
       role,
@@ -1760,7 +1778,10 @@ export default function TradeGlobe3D({
               {onUseCorridor && (
                 <button
                   type="button"
-                  onClick={() => onUseCorridor(selectedPort.sampleDemand, selectedPort)}
+                  onClick={() => {
+                    trackGlobeCta('prefill_ai_intake', selectedPort.name);
+                    onUseCorridor(selectedPort.sampleDemand, selectedPort);
+                  }}
                   className={styles.portSecondaryCta}
                   title={lang === 'en' ? 'Load corridor demand into AI Intake' : 'Muat rute ke AI Intake'}
                 >
@@ -1833,7 +1854,10 @@ export default function TradeGlobe3D({
             key={d.id}
             type="button"
             id={`globe-filter-${d.id}`}
-            onClick={() => setActiveDivision(d.id)}
+            onClick={() => {
+              setActiveDivision(d.id);
+              trackGlobeFilter(d.id);
+            }}
             className={`${styles.divPill} ${activeDivision === d.id ? styles.divPillActive : ''}`}
           >
             {d.dotColor && (

@@ -18,6 +18,7 @@ import { useAuth } from './AuthContext';
 import { COMMODITY_UNIVERSE } from './data/tradevanceData';
 import ThemeSwitcher from './ThemeSwitcher';
 import LanguageSwitcher from './LanguageSwitcher';
+import { trackAuthEvent } from './utils/analytics';
 
 const COUNTRIES = [
   'Indonesia', 'Singapore', 'Malaysia', 'India', 'United Arab Emirates',
@@ -150,10 +151,12 @@ export default function AuthPage() {
           createdAt: now,
         });
 
+        trackAuthEvent('sign_up', role, 'email');
         await refreshUserData();
         navigate('/dashboard');
       } else {
         await signInWithEmailAndPassword(auth, email.trim(), password);
+        trackAuthEvent('login', role, 'email');
         await refreshUserData();
       }
     } catch (err: any) {
@@ -210,9 +213,11 @@ export default function AuthPage() {
           rfqQuota: 5,
           createdAt: now,
         });
+        trackAuthEvent('sign_up', role, 'google');
         setNotice(`Workspace created as ${role}. Entering your ${role} Trade OS…`);
       } else {
-        const existingRole = docSnap.data()?.role;
+        const existingRole = (docSnap.data()?.role || role) as 'Buyer' | 'Seller' | 'Operator';
+        trackAuthEvent('login', existingRole, 'google');
         if (existingRole && existingRole !== role && existingRole !== 'Operator') {
           setNotice(`This Google account is already registered as ${existingRole}. Entering your ${existingRole} Trade OS…`);
         }

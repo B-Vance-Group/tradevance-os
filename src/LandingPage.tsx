@@ -10,6 +10,7 @@ import TradeGlobe3D from './components/three/TradeGlobe3D';
 const ContainerLoad3D = lazy(() => import('./components/three/ContainerLoad3D'));
 import LanguageSwitcher from './LanguageSwitcher';
 import ThemeSwitcher from './ThemeSwitcher';
+import { trackAiIntake } from './utils/analytics';
 import {
   COMMODITY_UNIVERSE,
   COMPETITOR_MATRIX,
@@ -47,10 +48,12 @@ export default function LandingPage() {
     }
   }, [currentUser, userData, navigate]);
 
-  const handleParse = (text?: string) => {
+  const handleParse = (text?: string, source: 'hero' | 'globe' = 'hero') => {
     const query = text ?? demandInput;
     if (text) setDemandInput(text);
-    setParsed(parseTradeDemand(query));
+    const result = parseTradeDemand(query);
+    setParsed(result);
+    trackAiIntake(result.commodity, result.hsCode, source);
   };
 
   const scrollTo = (id: string) => {
@@ -272,7 +275,7 @@ export default function LandingPage() {
                 <TradeGlobe3D
                   className="w-full"
                   onUseCorridor={(sampleDemand) => {
-                    handleParse(sampleDemand);
+                    handleParse(sampleDemand, 'globe');
                     scrollTo('ai-intake-box');
                   }}
                 />

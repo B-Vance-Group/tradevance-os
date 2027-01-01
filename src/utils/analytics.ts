@@ -5,7 +5,7 @@ declare global {
   }
 }
 
-export const GA_MEASUREMENT_ID = 'G-BB6ZGGJK2G';
+export const GA_MEASUREMENT_ID = 'G-HZBGYLQBN4';
 
 let initialized = false;
 
@@ -24,7 +24,7 @@ function ensureGtagInitialized(): boolean {
 
     window.gtag('js', new Date());
 
-    // Route hits strictly to the dedicated Tradevance OS Web Stream (G-BB6ZGGJK2G)
+    // Route hits strictly to the standalone Tradevance OS GA4 property (G-HZBGYLQBN4)
     // and isolate cookies to os.tradevanceglobal.com with a dedicated prefix.
     const host = window.location.hostname;
     const isCustomSubdomain = host === 'os.tradevanceglobal.com';

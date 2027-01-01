@@ -1,61 +1,76 @@
-import {
-  Analytics,
-  initializeAnalytics,
-  isSupported,
-  logEvent,
-} from 'firebase/analytics';
-import { app } from '../firebase';
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+  }
+}
 
-let analyticsPromise: Promise<Analytics | null> | null = null;
+export const GA_MEASUREMENT_ID = 'G-BB6ZGGJK2G';
 
-function getAnalyticsInstance(): Promise<Analytics | null> {
-  if (typeof window === 'undefined') return Promise.resolve(null);
-  if (analyticsPromise) return analyticsPromise;
+let initialized = false;
 
-  analyticsPromise = (async () => {
-    try {
-      const supported = await isSupported();
-      if (!supported) return null;
+function ensureGtagInitialized(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  if (initialized) return typeof window.gtag === 'function';
 
-      // Strictly isolate GA4 cookies to os.tradevanceglobal.com (host-only)
-      // with a dedicated cookie prefix so traffic never merges with tradevanceglobal.com.
-      const host = window.location.hostname;
-      const isCustomSubdomain = host === 'os.tradevanceglobal.com';
+  initialized = true;
+  try {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag(..._args: unknown[]) {
+      // Push the native Arguments object so gtag.js processes queued calls properly
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer!.push(arguments);
+    };
 
-      return initializeAnalytics(app, {
-        config: {
-          send_page_view: false,
-          cookie_domain: isCustomSubdomain ? 'os.tradevanceglobal.com' : 'none',
-          cookie_prefix: 'tvos',
-          cookie_flags: window.location.protocol === 'https:' ? 'SameSite=Lax;Secure' : 'SameSite=Lax',
-          app_name: 'Tradevance OS',
-        },
-      });
-    } catch {
-      // Blocked by ad-blocker or unsupported browser context — fail silently
-      return null;
+    window.gtag('js', new Date());
+
+    // Route hits strictly to the dedicated Tradevance OS Web Stream (G-BB6ZGGJK2G)
+    // and isolate cookies to os.tradevanceglobal.com with a dedicated prefix.
+    const host = window.location.hostname;
+    const isCustomSubdomain = host === 'os.tradevanceglobal.com';
+
+    window.gtag('config', GA_MEASUREMENT_ID, {
+      send_page_view: false,
+      site_property: 'tradevance_os',
+      app_name: 'Tradevance OS',
+      cookie_domain: isCustomSubdomain ? 'os.tradevanceglobal.com' : 'none',
+      cookie_prefix: 'tvos',
+      cookie_flags:
+        window.location.protocol === 'https:' ? 'SameSite=Lax;Secure' : 'SameSite=Lax',
+    });
+
+    if (!document.getElementById('tvos-gtag-script')) {
+      const script = document.createElement('script');
+      script.id = 'tvos-gtag-script';
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_MEASUREMENT_ID)}`;
+      document.head.appendChild(script);
     }
-  })();
 
-  return analyticsPromise;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function initAnalytics(): void {
-  void getAnalyticsInstance();
+  ensureGtagInitialized();
 }
 
 export function trackEvent(
   eventName: string,
   params?: Record<string, string | number | boolean | undefined>
 ): void {
-  void getAnalyticsInstance().then((instance) => {
-    if (!instance) return;
-    try {
-      logEvent(instance, eventName, params);
-    } catch {
-      // Ignore analytics transport errors
-    }
-  });
+  if (!ensureGtagInitialized() || typeof window.gtag !== 'function') return;
+  try {
+    window.gtag('event', eventName, {
+      send_to: GA_MEASUREMENT_ID,
+      site_property: 'tradevance_os',
+      ...params,
+    });
+  } catch {
+    // Ignore analytics transport errors (e.g. ad-blockers)
+  }
 }
 
 export function trackPageView(pathname: string, title?: string): void {

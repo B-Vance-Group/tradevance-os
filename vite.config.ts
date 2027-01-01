@@ -13,7 +13,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/storage', 'firebase/analytics'],
+          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/storage'],
           recharts: ['recharts'],
           icons: ['lucide-react'],
           globe: ['d3-geo', 'topojson-client', 'world-atlas/countries-110m.json'],
